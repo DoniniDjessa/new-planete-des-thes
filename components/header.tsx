@@ -165,7 +165,7 @@ export function Header() {
             <div className="fixed top-0 left-0 bottom-0 z-60 w-4/5 max-w-xs bg-background shadow-xl p-6 flex flex-col gap-6 md:hidden animate-slide-in">
               <div className="flex justify-between items-center mb-4">
                 <span className="font-serif text-lg font-semibold text-primary">
-                  Menu
+                  Menu.
                 </span>
                 <button
                   onClick={() => setIsMobileMenuOpen(false)}
