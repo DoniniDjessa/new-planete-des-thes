@@ -10,8 +10,8 @@ export default function Home() {
     <main className="min-h-screen">
       <Header />
       <HeroSection />
-      <SmartTracker />
       <ProductsGrid />
+      <SmartTracker />
       <MessagePlatform />
       <Footer />
     </main>

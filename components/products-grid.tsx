@@ -1,218 +1,311 @@
 "use client";
 
-import { Star, Plus, Shield, ArrowRight } from "lucide-react";
+import { useRef, useEffect } from "react";
+import { Star, Plus, ArrowRight, CheckCircle2, Package } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import Link from "next/link";
+import {
+  bestProducts,
+  allProducts,
+  kits,
+  type Product,
+} from "@/lib/products-data";
 
-const products = [
-  {
-    id: 1,
-    name: "Complexe Adaptogène",
-    category: "Stress",
-    price: 45.0,
-    oldPrice: 55.0,
-    rating: 4.9,
-    reviews: 128,
-    image:
-      "https://images.unsplash.com/photo-1611241893603-3c359704e0ee?w=400&h=400&fit=crop",
-  },
-  {
-    id: 2,
-    name: "Immuno Shield+",
-    category: "Immunité",
-    price: 39.0,
-    oldPrice: null,
-    rating: 4.8,
-    reviews: 94,
-    image:
-      "https://images.unsplash.com/photo-1556228578-0d85b1a4d571?w=400&h=400&fit=crop",
-  },
-  {
-    id: 3,
-    name: "Nuit Sereine",
-    category: "Sommeil",
-    price: 42.0,
-    oldPrice: 52.0,
-    rating: 5.0,
-    reviews: 156,
-    image:
-      "https://images.unsplash.com/photo-1540845511934-7721dd7adec3?w=400&h=400&fit=crop",
-  },
-  {
-    id: 4,
-    name: "Flora Balance",
-    category: "Digestion",
-    price: 38.0,
-    oldPrice: null,
-    rating: 4.7,
-    reviews: 82,
-    image:
-      "https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=400&h=400&fit=crop",
-  },
-  {
-    id: 5,
-    name: "Cognitive Pro",
-    category: "Focus",
-    price: 52.0,
-    oldPrice: 65.0,
-    rating: 4.9,
-    reviews: 201,
-    image:
-      "https://images.unsplash.com/photo-1505576399279-565b52d4ac71?w=400&h=400&fit=crop",
-  },
-  {
-    id: 6,
-    name: "Détox Cellulaire",
-    category: "Détox",
-    price: 48.0,
-    oldPrice: null,
-    rating: 4.8,
-    reviews: 67,
-    image:
-      "https://images.unsplash.com/photo-1610970881699-44a5587cabec?w=400&h=400&fit=crop",
-  },
-];
-
-const categoryColors: Record<string, string> = {
-  Stress: "bg-accent/20 text-accent",
-  Immunité: "bg-primary/20 text-primary",
-  Sommeil: "bg-secondary text-primary",
-  Digestion: "bg-accent/20 text-accent",
-  Focus: "bg-primary/20 text-primary",
-  Détox: "bg-secondary text-primary",
-};
-
-export function ProductsGrid() {
+/* ─────────────────────── SHARED PRODUCT CARD ─────────────────────── */
+function ProductCard({ product }: { product: Product }) {
   return (
-    <section id="boutique" className="bg-secondary/30 py-20 lg:py-32">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        {/* Section Header */}
-        <div className="mx-auto max-w-2xl text-center">
-          <div className="mb-4 inline-flex items-center gap-2 rounded-full bg-card px-4 py-2 shadow-sm">
-            <Shield className="h-4 w-4 text-accent" />
-            <span className="text-sm font-extrabold text-primary">
-              Qualité & Sécurité
+    <Link href={`/boutique/${product.id}`} className="group block h-full">
+      <div className="overflow-hidden rounded-2xl bg-card shadow-[0_4px_20px_rgba(0,0,0,0.06)] transition-all duration-300 hover:shadow-[0_12px_40px_rgba(0,0,0,0.12)] hover:-translate-y-1 h-full flex flex-col">
+        {/* Image */}
+        <div className="relative aspect-square overflow-hidden bg-secondary/50 flex-shrink-0">
+          <img
+            src={product.image}
+            alt={product.name}
+            className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+          />
+          <Button
+            size="icon"
+            className="absolute bottom-3 right-3 h-8 w-8 rounded-full bg-primary text-primary-foreground opacity-0 shadow-lg transition-all duration-300 group-hover:opacity-100 hover:scale-110"
+            onClick={(e) => e.preventDefault()}
+          >
+            <Plus className="h-4 w-4" />
+          </Button>
+          <Badge className="absolute left-3 top-3 text-[10px] px-2 py-0.5 border-0 bg-primary/80 text-primary-foreground backdrop-blur-sm">
+            {product.category}
+          </Badge>
+        </div>
+
+        {/* Info */}
+        <div className="p-3 flex flex-col flex-1">
+          <h3 className="font-serif text-sm font-bold text-foreground leading-tight line-clamp-2">
+            {product.name}
+          </h3>
+          {/* Stars */}
+          <div className="mt-1.5 flex items-center gap-1">
+            <div className="flex items-center gap-0.5">
+              {[...Array(5)].map((_, i) => (
+                <Star
+                  key={i}
+                  className={`h-3 w-3 ${i < Math.floor(product.rating) ? "fill-accent text-accent" : "fill-muted text-muted"}`}
+                />
+              ))}
+            </div>
+            <span className="text-[10px] text-foreground/50">({product.reviews})</span>
+          </div>
+          {/* Price */}
+          <div className="mt-auto pt-2 flex items-center gap-1.5">
+            <span className="text-sm font-bold text-primary">
+              {product.price.toLocaleString("fr-FR")} Fcfa
+            </span>
+            {product.oldPrice && (
+              <span className="text-xs text-foreground/40 line-through">
+                {product.oldPrice.toLocaleString("fr-FR")}
+              </span>
+            )}
+          </div>
+        </div>
+      </div>
+    </Link>
+  );
+}
+
+/* ─────────────────────── KIT CARD ─────────────────────── */
+function KitCard({ product }: { product: Product }) {
+  return (
+    <Link href={`/boutique/${product.id}`} className="group block h-full">
+      <div className="overflow-hidden rounded-2xl bg-[#FFF8F0] border border-[#FF8C00]/15 shadow-[0_4px_20px_rgba(255,140,0,0.08)] transition-all duration-300 hover:shadow-[0_12px_40px_rgba(255,140,0,0.15)] hover:-translate-y-1 h-full flex flex-col">
+        {/* Image */}
+        <div className="relative aspect-square overflow-hidden bg-[#FFF0E0]/60 flex-shrink-0">
+          <img
+            src={product.image}
+            alt={product.name}
+            className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+          />
+          {product.oldPrice && (
+            <span className="absolute left-3 top-3 rounded-full bg-[#FF8C00] text-white text-[10px] font-bold px-2.5 py-1">
+              -{Math.round(((product.oldPrice - product.price) / product.oldPrice) * 100)}%
+            </span>
+          )}
+          <Badge className="absolute right-3 top-3 border-0 bg-card/90 text-[#FF8C00] text-[10px] px-2 py-0.5 backdrop-blur-sm flex items-center gap-1">
+            <Package className="h-2.5 w-2.5" /> Kit
+          </Badge>
+        </div>
+
+        {/* Info */}
+        <div className="p-3 flex flex-col flex-1">
+          <h3 className="font-serif text-sm font-bold text-foreground leading-tight line-clamp-2">
+            {product.name}
+          </h3>
+          <p className="mt-1 text-[11px] text-foreground/55 leading-snug line-clamp-2">
+            {product.description}
+          </p>
+
+          {/* Symptom checklist */}
+          <ul className="mt-2 space-y-1">
+            {product.symptoms.slice(0, 4).map((s) => (
+              <li key={s} className="flex items-start gap-1.5">
+                <CheckCircle2 className="h-3 w-3 text-[#FF8C00] mt-0.5 flex-shrink-0" />
+                <span className="text-[10px] text-foreground/65 leading-tight">{s}</span>
+              </li>
+            ))}
+          </ul>
+
+          {/* Stars */}
+          <div className="mt-2 flex items-center gap-1">
+            <div className="flex items-center gap-0.5">
+              {[...Array(5)].map((_, i) => (
+                <Star
+                  key={i}
+                  className={`h-2.5 w-2.5 ${i < Math.floor(product.rating) ? "fill-[#FF8C00] text-[#FF8C00]" : "fill-muted text-muted"}`}
+                />
+              ))}
+            </div>
+            <span className="text-[10px] text-foreground/50">({product.reviews})</span>
+          </div>
+
+          {/* Price + CTA */}
+          <div className="mt-auto pt-3 flex items-center justify-between gap-1">
+            <div>
+              <p className="text-sm font-bold text-primary leading-none">
+                {product.price.toLocaleString("fr-FR")} Fcfa
+              </p>
+              {product.oldPrice && (
+                <p className="text-[10px] text-foreground/40 line-through">
+                  {product.oldPrice.toLocaleString("fr-FR")}
+                </p>
+              )}
+            </div>
+            <span className="text-[10px] font-semibold text-[#FF8C00] flex items-center gap-0.5">
+              Découvrir <ArrowRight className="h-2.5 w-2.5" />
             </span>
           </div>
-          <h2 className="font-serif text-3xl font-extrabold text-primary sm:text-4xl lg:text-5xl text-balance">
-            Achetez vos médicaments naturels africains
-          </h2>
-          <p className="mt-4 text-lg font-extrabold text-foreground/70 text-pretty">
-            Découvrez notre sélection de produits naturels, testés et approuvés
-            pour votre bien-être. Paiement sécurisé, livraison rapide.
-          </p>
+        </div>
+      </div>
+    </Link>
+  );
+}
+
+/* ─────────────────────── CAROUSEL (Section 1) ─────────────────────── */
+function BestProductsCarousel() {
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const isPausedRef = useRef(false);
+
+  useEffect(() => {
+    const el = scrollRef.current;
+    if (!el) return;
+
+    const interval = setInterval(() => {
+      if (isPausedRef.current) return;
+      const maxScroll = el.scrollWidth - el.clientWidth;
+      if (el.scrollLeft >= maxScroll - 4) {
+        el.scrollTo({ left: 0, behavior: "smooth" });
+      } else {
+        el.scrollBy({ left: 220, behavior: "smooth" });
+      }
+    }, 2800);
+
+    const pause = () => { isPausedRef.current = true; };
+    const resume = () => { setTimeout(() => { isPausedRef.current = false; }, 2000); };
+
+    el.addEventListener("touchstart", pause, { passive: true });
+    el.addEventListener("touchend", resume, { passive: true });
+    el.addEventListener("mouseenter", pause);
+    el.addEventListener("mouseleave", resume);
+
+    return () => {
+      clearInterval(interval);
+      el.removeEventListener("touchstart", pause);
+      el.removeEventListener("touchend", resume);
+      el.removeEventListener("mouseenter", pause);
+      el.removeEventListener("mouseleave", resume);
+    };
+  }, []);
+
+  return (
+    <div
+      ref={scrollRef}
+      className="flex gap-3 overflow-x-auto pb-3 scrollbar-hide snap-x snap-mandatory -mx-4 px-4 sm:mx-0 sm:px-0 sm:gap-5"
+    >
+      {bestProducts.map((product) => (
+        <div
+          key={product.id}
+          className="shrink-0 snap-start w-[43vw] sm:w-64 lg:w-72"
+        >
+          <ProductCard product={product} />
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/* ─────────────────────── SECTION HEADER ─────────────────────── */
+interface SectionHeaderProps {
+  title: string;
+  subtitle: string;
+  accent: string;          // tailwind bg class for the colour strip
+  labelColor: string;      // tailwind text+bg for the pill
+  href: string;
+  icon: React.ReactNode;
+}
+
+function SectionHeader({ title, subtitle, accent, labelColor, href, icon }: SectionHeaderProps) {
+  return (
+    <div className={`-mx-4 sm:-mx-6 lg:-mx-8 px-4 sm:px-6 lg:px-8 py-5 mb-6 rounded-2xl ${accent}`}>
+      <div className="flex items-start justify-between gap-3">
+        <div className="flex items-start gap-3">
+          <div className={`flex-shrink-0 mt-0.5 flex h-9 w-9 items-center justify-center rounded-xl ${labelColor}`}>
+            {icon}
+          </div>
+          <div>
+            <h2 className="font-serif text-xl sm:text-2xl lg:text-3xl font-extrabold text-foreground">
+              {title}
+            </h2>
+            <p className="text-xs text-foreground/55 mt-0.5">{subtitle}</p>
+          </div>
+        </div>
+        <Link href={href} className="flex-shrink-0 mt-1">
+          <Button variant="ghost" size="sm" className="text-xs text-foreground/55 hover:text-primary gap-1 px-2 h-7">
+            Voir tout <ArrowRight className="h-3 w-3" />
+          </Button>
+        </Link>
+      </div>
+    </div>
+  );
+}
+
+/* ─────────────────────── MAIN EXPORT ─────────────────────── */
+export function ProductsGrid() {
+  return (
+    <section id="boutique" className="py-10 lg:py-20">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-12 lg:space-y-16">
+
+        {/* ══ Section 1: Nos meilleurs produits ══ */}
+        <div>
+          <SectionHeader
+            title="Nos meilleurs produits"
+            subtitle="Les formules les plus populaires de notre gamme"
+            accent="bg-primary/5"
+            labelColor="bg-primary text-primary-foreground"
+            href="/boutique"
+            icon={<Star className="h-4 w-4 fill-current" />}
+          />
+          <BestProductsCarousel />
         </div>
 
-        {/* Category Pills - Horizontal scroll on mobile */}
-        <div className="mt-10 flex gap-3 overflow-x-auto pb-4 scrollbar-hide md:justify-center md:flex-wrap">
-          {[
-            "Tous",
-            "Stress",
-            "Immunité",
-            "Sommeil",
-            "Digestion",
-            "Focus",
-            "Détox",
-          ].map((cat, i) => (
-            <button
-              key={cat}
-              className={`whitespace-nowrap rounded-full px-5 py-2 text-sm font-medium transition-all ${
-                i === 0
-                  ? "bg-primary text-primary-foreground"
-                  : "bg-card text-foreground/70 hover:bg-secondary hover:text-primary"
-              }`}
-            >
-              {cat}
-            </button>
-          ))}
+        {/* ══ Section 2: Nos produits ══ */}
+        <div>
+          <SectionHeader
+            title="Nos produits"
+            subtitle="Toute notre gamme de phytothérapie africaine"
+            accent="bg-secondary/50"
+            labelColor="bg-accent/20 text-accent"
+            href="/boutique"
+            icon={
+              <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
+                <path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10 10-4.5 10-10S17.5 2 12 2z" />
+                <path d="M12 8v4M12 16h.01" />
+              </svg>
+            }
+          />
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-5">
+            {allProducts.map((product) => (
+              <ProductCard key={product.id} product={product} />
+            ))}
+          </div>
         </div>
 
-        {/* Products Grid */}
-        <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-          {products.map((product, index) => (
-            <Card
-              key={product.id}
-              className="group overflow-hidden border-0 bg-card shadow-[0_10px_30px_rgba(0,0,0,0.05)] transition-all duration-300 hover:shadow-[0_20px_50px_rgba(0,0,0,0.1)] hover:-translate-y-1"
-              style={{ animationDelay: `${index * 50}ms` }}
-            >
-              {/* Image Container */}
-              <div className="relative aspect-square overflow-hidden bg-secondary/50">
-                <img
-                  src={product.image || "/placeholder.svg"}
-                  alt={product.name}
-                  className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-                />
-                {/* Quick Add Button */}
-                <Button
-                  size="icon"
-                  className="absolute bottom-4 right-4 h-10 w-10 rounded-full bg-primary text-primary-foreground opacity-0 shadow-lg transition-all duration-300 group-hover:opacity-100 hover:scale-110"
-                >
-                  <Plus className="h-5 w-5" />
-                </Button>
-                {/* Category Badge */}
-                <Badge
-                  className={`absolute left-4 top-4 ${categoryColors[product.category]} border-0`}
-                >
-                  {product.category}
-                </Badge>
-              </div>
+        {/* ══ Section 3: Nos kits ══ */}
+        <div>
+          <SectionHeader
+            title="Nos kits"
+            subtitle="Des programmes complets pour des résultats ciblés"
+            accent="bg-[#FFF5EA]"
+            labelColor="bg-[#FF8C00] text-white"
+            href="/boutique"
+            icon={<Package className="h-4 w-4" />}
+          />
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-5">
+            {kits.map((product) => (
+              <KitCard key={product.id} product={product} />
+            ))}
+          </div>
 
-              {/* Content */}
-              <div className="p-5">
-                <h3 className="font-serif text-lg font-extrabold text-foreground">
-                  {product.name}
-                </h3>
-
-                {/* Rating */}
-                <div className="mt-2 flex items-center gap-2">
-                  <div className="flex items-center gap-0.5">
-                    {[...Array(5)].map((_, i) => (
-                      <Star
-                        key={i}
-                        className={`h-3.5 w-3.5 ${
-                          i < Math.floor(product.rating)
-                            ? "fill-accent text-accent"
-                            : "fill-muted text-muted"
-                        }`}
-                      />
-                    ))}
-                  </div>
-                  <span className="text-sm text-foreground/60">
-                    {product.rating} ({product.reviews})
-                  </span>
-                </div>
-
-                {/* Price */}
-                <div className="mt-3 flex items-center gap-2">
-                  <span className="text-xl font-bold text-primary">
-                    {product.price.toFixed(2)} Fcfa
-                  </span>
-                  {product.oldPrice && (
-                    <span className="text-sm text-foreground/40 line-through">
-                      {product.oldPrice.toFixed(2)} Fcfa
-                    </span>
-                  )}
-                </div>
-              </div>
-            </Card>
-          ))}
+          {/* Global CTA */}
+          <div className="mt-10 text-center">
+            <Link href="/boutique">
+              <Button
+                variant="outline"
+                size="lg"
+                className="group rounded-full border-primary/20 px-8 text-primary hover:bg-secondary bg-transparent"
+              >
+                Voir tous les produits
+                <ArrowRight className="ml-2 h-4 w-4 transition-transform group-hover:translate-x-1" />
+              </Button>
+            </Link>
+          </div>
         </div>
 
-        {/* View All Button */}
-        <div className="mt-12 text-center">
-          <Link href="/boutique">
-            <Button
-              variant="outline"
-              size="lg"
-              className="group rounded-full border-primary/20 px-8 text-primary hover:bg-secondary bg-transparent"
-            >
-              Voir tous les produits
-              <ArrowRight className="ml-2 h-4 w-4 transition-transform group-hover:translate-x-1" />
-            </Button>
-          </Link>
-        </div>
       </div>
     </section>
   );
