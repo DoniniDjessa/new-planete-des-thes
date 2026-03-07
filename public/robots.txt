@@ -1,0 +1,6 @@
+User-agent: *
+Disallow: /jack-admin
+Disallow: /jack-admin/
+Disallow: /api/admin/
+
+Allow: /
