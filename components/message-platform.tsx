@@ -4,15 +4,22 @@ import { useState } from "react";
 import { Send, Sparkles, Leaf } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import type { SiteConfig } from "@/lib/site-config";
 
-const suggestions = [
-  { icon: Leaf, text: "Demander un produit spécifique" },
-  { icon: Sparkles, text: "Obtenir des conseils d'utilisation" },
-  { icon: Send, text: "Suivi de commande ou livraison" },
-];
+const SUGGESTION_ICONS = [Leaf, Sparkles, Send];
 
-export function MessagePlatform() {
+interface MessagePlatformProps {
+  config: SiteConfig;
+}
+
+export function MessagePlatform({ config }: MessagePlatformProps) {
   const [inputValue, setInputValue] = useState("");
+
+  const suggestions = [
+    config.contact_suggestion_1,
+    config.contact_suggestion_2,
+    config.contact_suggestion_3,
+  ];
 
   return (
     <section id="contact-plateforme" className="bg-primary py-20 lg:py-32">
@@ -23,37 +30,34 @@ export function MessagePlatform() {
             <div className="mb-6 inline-flex items-center gap-2 rounded-full bg-primary-foreground/10 px-4 py-2">
               <Sparkles className="h-4 w-4 text-accent" />
               <span className="text-sm font-extrabold text-primary-foreground">
-                Envoyez un message à la plateforme
+                {config.contact_badge}
               </span>
             </div>
             <h2 className="font-poppins text-3xl font-extrabold text-primary-foreground sm:text-4xl lg:text-5xl text-balance">
-              Besoin d'aide ou d'information ?
+              {config.contact_title}
             </h2>
             <p className="mt-6 text-lg font-extrabold leading-relaxed text-primary-foreground/80 text-pretty">
-              Posez votre question ou demande, notre équipe vous répondra
-              rapidement pour faciliter votre achat ou suivi.
+              {config.contact_subtitle}
             </p>
             {/* Suggestions */}
             <div className="mt-8 flex flex-col gap-3">
-              {suggestions.map((s, i) => (
-                <div key={i} className="flex items-center gap-2">
-                  <s.icon className="h-5 w-5 text-accent" />
-                  <span className="text-sm font-extrabold text-primary-foreground">
-                    {s.text}
-                  </span>
-                </div>
-              ))}
+              {suggestions.map((text, i) => {
+                const Icon = SUGGESTION_ICONS[i];
+                return (
+                  <div key={i} className="flex items-center gap-2">
+                    <Icon className="h-5 w-5 text-accent" />
+                    <span className="text-sm font-extrabold text-primary-foreground">{text}</span>
+                  </div>
+                );
+              })}
             </div>
           </div>
+
           {/* Form */}
           <div>
             <Card className="p-6 bg-primary-foreground/10 rounded-3xl shadow-lg">
               <form
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  setInputValue("");
-                  // Ici, vous pouvez ajouter l'envoi réel du message
-                }}
+                onSubmit={(e) => { e.preventDefault(); setInputValue(""); }}
                 className="flex flex-col gap-4"
               >
                 <textarea
@@ -67,7 +71,7 @@ export function MessagePlatform() {
                   type="submit"
                   className="rounded-full bg-primary text-white font-extrabold px-8 py-4 shadow-lg hover:bg-accent transition-all"
                 >
-                  Envoyer
+                  {config.contact_send_btn}
                 </Button>
               </form>
             </Card>

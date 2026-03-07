@@ -4,6 +4,8 @@ import { useState } from "react";
 import Link from "next/link";
 import { Menu, X, Search, ShoppingBag, User, ChevronDown } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { ThemeToggle } from "@/components/theme-toggle";
+import { LangToggle } from "@/components/lang-toggle";
 
 const categories = [
   { name: "Tous les produits", href: "/boutique" },
@@ -36,11 +38,10 @@ export function ShopHeader() {
     <>
       {/* Desktop Header */}
       <header
-        className={`fixed top-0 left-0 right-0 z-40 hidden md:block transition-all duration-300 ${
-          isScrolled
+        className={`fixed top-0 left-0 right-0 z-40 hidden md:block transition-all duration-300 ${isScrolled
             ? "bg-card/95 backdrop-blur-md shadow-sm"
             : "bg-transparent"
-        }`}
+          }`}
       >
         <div className="mx-auto max-w-7xl px-6 lg:px-8">
           <div className="flex h-20 items-center justify-between">
@@ -94,11 +95,13 @@ export function ShopHeader() {
             </nav>
 
             {/* Desktop Actions */}
-            <div className="flex items-center gap-4">
+            <div className="flex items-center gap-1 md:gap-2 lg:gap-4">
+              <LangToggle />
+              <ThemeToggle />
               <Button
                 variant="ghost"
                 size="icon"
-                className="rounded-full text-foreground/70 hover:text-primary hover:bg-secondary"
+                className="rounded-full text-foreground/70 hover:text-primary hover:bg-secondary hidden lg:flex"
               >
                 <Search className="h-5 w-5" />
               </Button>
@@ -143,17 +146,20 @@ export function ShopHeader() {
             </span>
           </Link>
 
-          <Button variant="ghost" size="icon" className="rounded-full">
-            <Search className="h-5 w-5" />
-          </Button>
+          <div className="flex items-center gap-0">
+            <LangToggle />
+            <ThemeToggle />
+            <Button variant="ghost" size="icon" className="rounded-full">
+              <Search className="h-5 w-5" />
+            </Button>
+          </div>
         </div>
       </header>
 
       {/* Mobile Sidebar */}
       <div
-        className={`fixed inset-0 z-50 md:hidden transition-opacity duration-300 ${
-          isSidebarOpen ? "opacity-100" : "opacity-0 pointer-events-none"
-        }`}
+        className={`fixed inset-0 z-50 md:hidden transition-opacity duration-300 ${isSidebarOpen ? "opacity-100" : "opacity-0 pointer-events-none"
+          }`}
       >
         {/* Overlay */}
         <div
@@ -163,9 +169,8 @@ export function ShopHeader() {
 
         {/* Sidebar */}
         <div
-          className={`absolute left-0 top-0 bottom-0 w-80 max-w-[85vw] bg-card shadow-xl transition-transform duration-300 ${
-            isSidebarOpen ? "translate-x-0" : "-translate-x-full"
-          }`}
+          className={`absolute left-0 top-0 bottom-0 w-80 max-w-[85vw] bg-card shadow-xl transition-transform duration-300 ${isSidebarOpen ? "translate-x-0" : "-translate-x-full"
+            }`}
         >
           <div className="flex h-full flex-col">
             {/* Sidebar Header */}

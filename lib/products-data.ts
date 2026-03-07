@@ -17,12 +17,11 @@ export interface Product {
 }
 
 const IMGS = [
-    "https://images.unsplash.com/photo-1611241893603-3c359704e0ee?w=600&h=600&fit=crop",
-    "https://images.unsplash.com/photo-1556228578-0d85b1a4d571?w=600&h=600&fit=crop",
-    "https://images.unsplash.com/photo-1540845511934-7721dd7adec3?w=600&h=600&fit=crop",
-    "https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=600&h=600&fit=crop",
-    "https://images.unsplash.com/photo-1505576399279-565b52d4ac71?w=600&h=600&fit=crop",
-    "https://images.unsplash.com/photo-1610970881699-44a5587cabec?w=600&h=600&fit=crop",
+    "/produits/colon-propre.webp",
+    "/produits/corps-pure.webp",
+    "/produits/digest-health.webp",
+    "/produits/pylor-health.webp",
+    "/produits/vitalgastrite-capsules.webp",
 ];
 const img = (i: number) => IMGS[i % IMGS.length];
 

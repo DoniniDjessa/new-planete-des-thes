@@ -14,7 +14,7 @@ const featuredProducts = [
     price: 59.0,
     bgColor: "bg-secondary",
     image:
-      "https://images.unsplash.com/photo-1611241893603-3c359704e0ee?w=500&h=500&fit=crop",
+      "/produits/colon-propre.webp",
     badges: ["Concentration: 98%", "Bio-disponibilité: Élevée"],
   },
   {
@@ -24,7 +24,7 @@ const featuredProducts = [
     price: 49.0,
     bgColor: "bg-[#FFF5E6]",
     image:
-      "https://images.unsplash.com/photo-1556228578-0d85b1a4d571?w=500&h=500&fit=crop",
+      "/produits/corps-pure.webp",
     badges: ["100% Naturel", "Efficacité prouvée"],
   },
   {
@@ -34,7 +34,7 @@ const featuredProducts = [
     price: 54.0,
     bgColor: "bg-[#E8F4EA]",
     image:
-      "https://images.unsplash.com/photo-1540845511934-7721dd7adec3?w=500&h=500&fit=crop",
+      "/produits/digest-health.webp",
     badges: ["Sans accoutumance", "Action rapide"],
   },
   {
@@ -44,7 +44,7 @@ const featuredProducts = [
     price: 65.0,
     bgColor: "bg-[#F0E6FF]",
     image:
-      "https://images.unsplash.com/photo-1505576399279-565b52d4ac71?w=500&h=500&fit=crop",
+      "/produits/vitalgastrite-capsules.webp",
     badges: ["Nootropiques", "Focus optimal"],
   },
 ];

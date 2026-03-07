@@ -1,15 +1,12 @@
 import Link from "next/link";
-import {
-  Leaf,
-  Truck,
-  Shield,
-  CreditCard,
-  Instagram,
-  Facebook,
-  Twitter,
-} from "lucide-react";
+import { Truck, Shield, CreditCard, Instagram, Facebook, Twitter } from "lucide-react";
+import type { SiteConfig } from "@/lib/site-config";
 
-export function Footer() {
+interface FooterProps {
+  config: SiteConfig;
+}
+
+export function Footer({ config }: FooterProps) {
   return (
     <footer className="bg-background">
       {/* Trust Bar */}
@@ -18,15 +15,15 @@ export function Footer() {
           <div className="flex flex-wrap items-center justify-center gap-8 text-sm text-foreground/70">
             <div className="flex items-center gap-2">
               <Truck className="h-5 w-5 text-accent" />
-              <span>Livraison Gratuite dès 50 Fcfa</span>
+              <span>{config.footer_delivery}</span>
             </div>
             <div className="flex items-center gap-2">
               <CreditCard className="h-5 w-5 text-accent" />
-              <span>Paiement Sécurisé</span>
+              <span>{config.footer_payment}</span>
             </div>
             <div className="flex items-center gap-2">
               <Shield className="h-5 w-5 text-accent" />
-              <span>Plantes africaines certifiées & remèdes naturels</span>
+              <span>{config.footer_certified}</span>
             </div>
           </div>
         </div>
@@ -45,105 +42,61 @@ export function Footer() {
                 </span>
               </Link>
               <p className="mt-4 text-sm leading-relaxed text-foreground/60">
-                La sagesse africaine des plantes au service de votre santé et
-                vitalité. Formulations inspirées des traditions locales et
-                validées par des experts africains.
+                {config.footer_tagline}
               </p>
               {/* Social */}
               <div className="mt-6 flex gap-4">
-                <a
-                  href="#"
-                  className="flex h-10 w-10 items-center justify-center rounded-full bg-secondary text-primary transition-colors hover:bg-primary hover:text-primary-foreground"
-                >
+                <a href={config.footer_instagram_url}
+                  className="flex h-10 w-10 items-center justify-center rounded-full bg-secondary text-primary transition-colors hover:bg-primary hover:text-primary-foreground">
                   <Instagram className="h-5 w-5" />
                 </a>
-                <a
-                  href="#"
-                  className="flex h-10 w-10 items-center justify-center rounded-full bg-secondary text-primary transition-colors hover:bg-primary hover:text-primary-foreground"
-                >
+                <a href={config.footer_facebook_url} target="_blank" rel="noopener"
+                  className="flex h-10 w-10 items-center justify-center rounded-full bg-secondary text-primary transition-colors hover:bg-primary hover:text-primary-foreground">
                   <Facebook className="h-5 w-5" />
-                </a>
-                <a
-                  href="#"
-                  className="flex h-10 w-10 items-center justify-center rounded-full bg-secondary text-primary transition-colors hover:bg-primary hover:text-primary-foreground"
-                >
-                  <Twitter className="h-5 w-5" />
                 </a>
               </div>
             </div>
 
-            {/* Links */}
+            {/* Links col 2 */}
             <div>
-              <h4 className="font-serif text-lg font-semibold text-foreground">
-                Boutique
-              </h4>
+              <h4 className="font-serif text-lg font-semibold text-foreground">Boutique</h4>
               <ul className="mt-4 space-y-3">
-                {[
-                  "Stress & Anxiété",
-                  "Immunité",
-                  "Sommeil",
-                  "Digestion",
-                  "Énergie",
-                  "Détox",
-                ].map((item) => (
+                {["Stress & Anxiété", "Immunité", "Sommeil", "Digestion", "Énergie", "Détox"].map((item) => (
                   <li key={item}>
-                    <Link
-                      href="#"
-                      className="text-sm text-foreground/60 transition-colors hover:text-primary"
-                    >
-                      {item}
-                    </Link>
+                    <Link href="#" className="text-sm text-foreground/60 transition-colors hover:text-primary">{item}</Link>
                   </li>
                 ))}
               </ul>
             </div>
 
+            {/* Links col 3 */}
             <div>
-              <h4 className="font-serif text-lg font-semibold text-foreground">
-                Boutique
-              </h4>
+              <h4 className="font-serif text-lg font-semibold text-foreground">Produits</h4>
               <ul className="mt-4 space-y-3">
-                {[
-                  "Produits naturels",
-                  "Plantes africaines",
-                  "Remèdes traditionnels",
-                  "Programme Fidélité",
-                  "Carte Cadeau",
-                ].map((item) => (
+                {["Produits naturels", "Plantes africaines", "Remèdes traditionnels", "Programme Fidélité", "Carte Cadeau"].map((item) => (
                   <li key={item}>
-                    <Link
-                      href="#"
-                      className="text-sm text-foreground/60 transition-colors hover:text-primary"
-                    >
-                      {item}
-                    </Link>
+                    <Link href="#" className="text-sm text-foreground/60 transition-colors hover:text-primary">{item}</Link>
                   </li>
                 ))}
               </ul>
             </div>
 
+            {/* Contact */}
             <div>
-              <h4 className="font-serif text-lg font-semibold text-foreground">
-                À Propos
-              </h4>
+              <h4 className="font-serif text-lg font-semibold text-foreground">À Propos</h4>
               <ul className="mt-4 space-y-3">
-                {[
-                  "Notre Histoire",
-                  "Nos Engagements",
-                  "Qualité & Certifications",
-                  "Presse",
-                  "Contact",
-                ].map((item) => (
+                {["Notre Histoire", "Nos Engagements", "Qualité & Certifications", "Presse", "Contact"].map((item) => (
                   <li key={item}>
-                    <Link
-                      href="#"
-                      className="text-sm text-foreground/60 transition-colors hover:text-primary"
-                    >
-                      {item}
-                    </Link>
+                    <Link href="#" className="text-sm text-foreground/60 transition-colors hover:text-primary">{item}</Link>
                   </li>
                 ))}
               </ul>
+              {/* Contact info */}
+              <div className="mt-6 space-y-2 text-sm text-foreground/60">
+                <p>📞 {config.footer_phone}</p>
+                <p>✉️ {config.footer_email}</p>
+                <p>📍 {config.footer_address}</p>
+              </div>
             </div>
           </div>
         </div>
@@ -153,19 +106,11 @@ export function Footer() {
       <div className="border-t border-border/50 py-6">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col items-center justify-between gap-4 md:flex-row">
-            <p className="text-sm text-foreground/50">
-              © 2026 ITNA. Tous droits réservés.
-            </p>
+            <p className="text-sm text-foreground/50">{config.footer_copyright}</p>
             <div className="flex gap-6 text-sm text-foreground/50">
-              <Link href="#" className="hover:text-primary">
-                Mentions légales
-              </Link>
-              <Link href="#" className="hover:text-primary">
-                CGV
-              </Link>
-              <Link href="#" className="hover:text-primary">
-                Confidentialité
-              </Link>
+              <Link href="#" className="hover:text-primary">Mentions légales</Link>
+              <Link href="#" className="hover:text-primary">CGV</Link>
+              <Link href="#" className="hover:text-primary">Confidentialité</Link>
             </div>
           </div>
         </div>

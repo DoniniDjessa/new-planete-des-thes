@@ -1,36 +1,25 @@
-import { ShopHeader } from "@/components/shop-header"
-import { ProductCarousel } from "@/components/product-carousel"
-import { ShopProductGrid } from "@/components/shop-product-grid"
-import { MobileBottomBar } from "@/components/mobile-bottom-bar"
-import { Footer } from "@/components/footer"
+import { BoutiqueClient } from "@/components/boutique-client";
+import { Header } from "@/components/header";
+import { Footer } from "@/components/footer";
+import { getSiteConfig } from "@/lib/site-config";
+
+export const dynamic = "force-dynamic";
 
 export const metadata = {
-  title: "Boutique | Institut Bio Medical",
-  description: "Découvrez nos formulations de phytothérapie certifiées par des herboristes et validées en laboratoire. Stress, sommeil, immunité, digestion et plus.",
-}
+  title: "Boutique | ITNA – Soins Naturels Africains",
+  description: "Explorez notre gamme complète de produits et kits naturels africains.",
+};
 
-export default function BoutiquePage() {
+export default async function BoutiquePage() {
+  const config = await getSiteConfig();
+
   return (
-    <main className="min-h-screen bg-background">
-      <ShopHeader />
-      
-      {/* Spacer for fixed header */}
-      <div className="h-16 md:h-20" />
-
-      {/* Featured Products Carousel */}
-      <ProductCarousel />
-
-      {/* Products Grid with Filters */}
-      <ShopProductGrid />
-
-      {/* Footer */}
-      <Footer />
-
-      {/* Mobile Bottom Bar */}
-      <MobileBottomBar />
-
-      {/* Bottom padding for mobile nav */}
-      <div className="h-20 md:hidden" />
+    <main className="min-h-screen">
+      <Header config={config} />
+      <div className="pt-16">
+        <BoutiqueClient />
+      </div>
+      <Footer config={config} />
     </main>
-  )
+  );
 }

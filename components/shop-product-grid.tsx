@@ -26,7 +26,7 @@ const products = [
     rating: 4.9,
     reviews: 128,
     image:
-      "https://images.unsplash.com/photo-1611241893603-3c359704e0ee?w=400&h=400&fit=crop",
+      "/produits/colon-propre.webp",
     naturalPercent: 98,
     benefitType: "Calme",
     benefitValue: 85,
@@ -40,7 +40,7 @@ const products = [
     rating: 4.8,
     reviews: 94,
     image:
-      "https://images.unsplash.com/photo-1556228578-0d85b1a4d571?w=400&h=400&fit=crop",
+      "/produits/corps-pure.webp",
     naturalPercent: 100,
     benefitType: "Défense",
     benefitValue: 92,
@@ -54,7 +54,7 @@ const products = [
     rating: 5.0,
     reviews: 156,
     image:
-      "https://images.unsplash.com/photo-1540845511934-7721dd7adec3?w=400&h=400&fit=crop",
+      "/produits/digest-health.webp",
     naturalPercent: 95,
     benefitType: "Repos",
     benefitValue: 90,
@@ -68,7 +68,7 @@ const products = [
     rating: 4.7,
     reviews: 82,
     image:
-      "https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=400&h=400&fit=crop",
+      "/produits/pylor-health.webp",
     naturalPercent: 100,
     benefitType: "Équilibre",
     benefitValue: 88,
@@ -82,7 +82,7 @@ const products = [
     rating: 4.9,
     reviews: 201,
     image:
-      "https://images.unsplash.com/photo-1505576399279-565b52d4ac71?w=400&h=400&fit=crop",
+      "/produits/vitalgastrite-capsules.webp",
     naturalPercent: 92,
     benefitType: "Focus",
     benefitValue: 95,
@@ -96,7 +96,7 @@ const products = [
     rating: 4.8,
     reviews: 67,
     image:
-      "https://images.unsplash.com/photo-1610970881699-44a5587cabec?w=400&h=400&fit=crop",
+      "/produits/colon-propre.webp",
     naturalPercent: 100,
     benefitType: "Pureté",
     benefitValue: 87,
@@ -110,7 +110,7 @@ const products = [
     rating: 4.6,
     reviews: 89,
     image:
-      "https://images.unsplash.com/photo-1546868871-7041f2a55e12?w=400&h=400&fit=crop",
+      "/produits/corps-pure.webp",
     naturalPercent: 96,
     benefitType: "Énergie",
     benefitValue: 91,
@@ -124,7 +124,7 @@ const products = [
     rating: 4.9,
     reviews: 143,
     image:
-      "https://images.unsplash.com/photo-1587854692152-cbe660dbde88?w=400&h=400&fit=crop",
+      "/produits/digest-health.webp",
     naturalPercent: 99,
     benefitType: "Calme",
     benefitValue: 93,
@@ -157,11 +157,10 @@ export function ShopProductGrid() {
               onClick={() => setActiveCategory(cat)}
               whileHover={{ scale: 1.05 }}
               whileTap={{ scale: 0.95 }}
-              className={`whitespace-nowrap rounded-full px-5 py-2.5 text-sm font-medium transition-all ${
-                activeCategory === cat
+              className={`whitespace-nowrap rounded-full px-5 py-2.5 text-sm font-medium transition-all ${activeCategory === cat
                   ? "bg-[#FF8C00] text-white shadow-lg shadow-[#FF8C00]/30"
                   : "bg-card text-foreground/70 hover:bg-secondary hover:text-primary shadow-sm"
-              }`}
+                }`}
             >
               {cat}
             </motion.button>
@@ -193,11 +192,10 @@ export function ShopProductGrid() {
                   {/* Favorite Button */}
                   <button
                     onClick={() => toggleFavorite(product.id)}
-                    className={`absolute right-3 top-3 z-10 flex h-8 w-8 items-center justify-center rounded-full transition-all ${
-                      favorites.includes(product.id)
+                    className={`absolute right-3 top-3 z-10 flex h-8 w-8 items-center justify-center rounded-full transition-all ${favorites.includes(product.id)
                         ? "bg-red-500 text-white"
                         : "bg-card/80 backdrop-blur-sm text-foreground/40 hover:text-red-500"
-                    }`}
+                      }`}
                   >
                     <Heart
                       className={`h-4 w-4 ${favorites.includes(product.id) ? "fill-current" : ""}`}

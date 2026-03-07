@@ -1,9 +1,21 @@
 "use client";
 
+import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { ArrowRight, Sparkles, Shield } from "lucide-react";
+import type { SiteConfig } from "@/lib/site-config";
+import { imgSrc } from "@/lib/utils";
 
-export function HeroSection() {
+interface HeroSectionProps {
+  config: SiteConfig;
+}
+
+export function HeroSection({ config }: HeroSectionProps) {
+  const heroImage = imgSrc(
+    config.hero_image,
+    "https://images.unsplash.com/photo-1515377905703-c4788e51af15?w=800&h=800&fit=crop"
+  );
+
   return (
     <section className="relative min-h-screen overflow-hidden bg-background pt-20">
       {/* Background gradient */}
@@ -16,50 +28,38 @@ export function HeroSection() {
             <div className="mb-6 inline-flex items-center gap-2 rounded-full bg-secondary px-4 py-2">
               <Sparkles className="h-4 w-4 text-accent" />
               <span className="text-sm font-extrabold text-primary">
-                Achetez vos médicaments naturels africains en ligne
+                {config.hero_badge}
               </span>
             </div>
 
             <h1 className="font-poppins text-4xl font-extrabold leading-tight tracking-tight text-primary sm:text-5xl lg:text-6xl text-balance">
-              Boutique de Médecine Naturelle Africaine
+              {config.hero_title}
             </h1>
 
             <p className="mt-6 text-lg font-extrabold font-serif leading-relaxed text-foreground/80 text-pretty">
-              Achetez directement vos remèdes et produits naturels africains.
-              Livraison rapide, paiement sécurisé, qualité certifiée.
+              {config.hero_subtitle}
             </p>
 
             <div className="mt-8 flex flex-col gap-4 sm:flex-row">
-              <Button
-                size="lg"
-                className="group gap-2 rounded-full bg-primary px-8 py-6 text-base font-extrabold text-primary-foreground shadow-[0_10px_30px_rgba(27,67,50,0.3)] transition-all hover:shadow-[0_15px_40px_rgba(27,67,50,0.4)]"
-                href="#boutique"
-              >
-                Accéder à la boutique
-                <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
-              </Button>
+              <Link href="#boutique">
+                <Button
+                  size="lg"
+                  className="group gap-2 rounded-full bg-primary px-8 py-6 text-base font-extrabold text-primary-foreground shadow-[0_10px_30px_rgba(27,67,50,0.3)] transition-all hover:shadow-[0_15px_40px_rgba(27,67,50,0.4)]"
+                >
+                  {config.hero_cta}
+                  <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+                </Button>
+              </Link>
             </div>
 
             {/* Trust badges */}
             <div className="mt-12 flex flex-wrap items-center gap-6">
-              <div className="flex items-center gap-2">
-                <Shield className="h-5 w-5 text-accent" />
-                <span className="text-sm text-foreground/70">
-                  Plantes africaines certifiées
-                </span>
-              </div>
-              <div className="flex items-center gap-2">
-                <Shield className="h-5 w-5 text-accent" />
-                <span className="text-sm text-foreground/70">
-                  Remèdes naturels
-                </span>
-              </div>
-              <div className="flex items-center gap-2">
-                <Shield className="h-5 w-5 text-accent" />
-                <span className="text-sm text-foreground/70">
-                  Origine Afrique
-                </span>
-              </div>
+              {[config.trust_1, config.trust_2, config.trust_3].map((badge) => (
+                <div key={badge} className="flex items-center gap-2">
+                  <Shield className="h-5 w-5 text-accent" />
+                  <span className="text-sm text-foreground/70">{badge}</span>
+                </div>
+              ))}
             </div>
           </div>
 
@@ -69,8 +69,8 @@ export function HeroSection() {
               {/* Main plant image */}
               <div className="absolute inset-0 overflow-hidden rounded-[3rem] bg-secondary/50">
                 <img
-                  src="https://images.unsplash.com/photo-1515377905703-c4788e51af15?w=800&h=800&fit=crop"
-                  alt="Plante médicinale Ashwagandha"
+                  src={heroImage}
+                  alt="Plante médicinale"
                   className="h-full w-full object-cover animate-float"
                 />
               </div>
@@ -79,13 +79,11 @@ export function HeroSection() {
               <div className="absolute -left-4 top-1/4 animate-float-delayed rounded-2xl bg-card/90 p-4 shadow-[0_10px_30px_rgba(0,0,0,0.1)] backdrop-blur-sm">
                 <div className="flex items-center gap-3">
                   <div className="flex h-10 w-10 items-center justify-center rounded-full bg-accent/20">
-                    <span className="text-lg font-bold text-accent">98%</span>
+                    <span className="text-lg font-bold text-accent">{config.hero_badge_concentration}</span>
                   </div>
                   <div>
                     <p className="text-xs text-foreground/60">Concentration</p>
-                    <p className="text-sm font-semibold text-foreground">
-                      Active
-                    </p>
+                    <p className="text-sm font-semibold text-foreground">Active</p>
                   </div>
                 </div>
               </div>
@@ -97,9 +95,7 @@ export function HeroSection() {
                   </div>
                   <div>
                     <p className="text-xs text-foreground/60">Récolte</p>
-                    <p className="text-sm font-semibold text-foreground">
-                      Éthique
-                    </p>
+                    <p className="text-sm font-semibold text-foreground">{config.hero_badge_ethical}</p>
                   </div>
                 </div>
               </div>
@@ -111,9 +107,7 @@ export function HeroSection() {
                   </div>
                   <div>
                     <p className="text-xs text-foreground/60">Formule</p>
-                    <p className="text-sm font-semibold text-foreground">
-                      Brevetée
-                    </p>
+                    <p className="text-sm font-semibold text-foreground">{config.hero_badge_formula}</p>
                   </div>
                 </div>
               </div>

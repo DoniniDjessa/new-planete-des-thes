@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { Cormorant_Garamond, Inter } from "next/font/google";
 import { Poppins } from "next/font/google";
 import { Analytics } from "@vercel/analytics/next";
+import { ThemeProvider } from "@/components/theme-provider";
 import "./globals.css";
 
 const cormorantGaramond = Cormorant_Garamond({
@@ -57,10 +58,12 @@ export default function RootLayout({
       <body
         className={`${inter.variable} ${cormorantGaramond.variable} ${poppins.variable} font-sans antialiased`}
       >
-        {children}
-        <GoToTop />
-        <MobileBottomBar />
-        <Analytics />
+        <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
+          {children}
+          <GoToTop />
+          <MobileBottomBar />
+          <Analytics />
+        </ThemeProvider>
       </body>
     </html>
   );

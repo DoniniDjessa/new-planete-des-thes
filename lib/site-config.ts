@@ -1,0 +1,93 @@
+import { supabaseAdmin } from "@/lib/supabase-admin";
+
+export type SiteConfig = Record<string, string>;
+
+// Fallback defaults so the site never breaks even if DB is empty
+const DEFAULTS: SiteConfig = {
+    header_phone: "+2250708912533",
+    header_facebook_url: "https://facebook.com/itnaafrique",
+    header_facebook_label: "Facebook",
+    hero_badge: "Achetez vos médicaments naturels africains en ligne",
+    hero_title: "Boutique de Soins naturels",
+    hero_subtitle: "Achetez directement vos remèdes et produits naturels africains. Livraison rapide, paiement sécurisé, qualité certifiée.",
+    hero_cta: "Accéder à la boutique",
+    hero_image: "",
+    hero_badge_concentration: "98%",
+    hero_badge_ethical: "Éthique",
+    hero_badge_formula: "Brevetée",
+    banner_text: "🌿 Livraison gratuite dès 50 000 Fcfa · 100% naturel · Origine Afrique 🌱",
+    banner_bg: "#1B4332",
+    products_title_best: "Nos meilleurs produits",
+    products_subtitle_best: "Les formules les plus populaires de notre gamme",
+    products_title_all: "Nos produits",
+    products_subtitle_all: "Toute notre gamme de phytothérapie africaine",
+    products_title_kits: "Nos kits",
+    products_subtitle_kits: "Des programmes complets pour des résultats ciblés",
+    products_cta_all: "Voir tous les produits",
+    tracker_badge: "Protocole Personnalisé",
+    tracker_title: "Votre Protocole de Bien-être",
+    tracker_subtitle: "Un accompagnement sur mesure, calibré sur votre rythme biologique",
+    tracker_results: "Résultats visibles dès la première semaine",
+    contact_badge: "Envoyez un message à la plateforme",
+    contact_title: "Besoin d'aide ou d'information ?",
+    contact_subtitle: "Posez votre question ou demande, notre équipe vous répondra rapidement pour faciliter votre achat ou suivi.",
+    contact_suggestion_1: "Demander un produit spécifique",
+    contact_suggestion_2: "Obtenir des conseils d'utilisation",
+    contact_suggestion_3: "Suivi de commande ou livraison",
+    contact_send_btn: "Envoyer",
+    trust_1: "Plantes africaines certifiées",
+    trust_2: "Remèdes naturels",
+    trust_3: "Origine Afrique",
+    color_primary: "#1B4332",
+    color_accent: "#B79344",
+    color_secondary: "#D8F3DC",
+    color_orange: "#FF8C00",
+    footer_tagline: "La sagesse africaine des plantes au service de votre santé et vitalité.",
+    footer_delivery: "Livraison Gratuite dès 50 Fcfa",
+    footer_payment: "Paiement Sécurisé",
+    footer_certified: "Plantes africaines certifiées & remèdes naturels",
+    footer_phone: "+225 00 00 00 00",
+    footer_email: "contact@itna.shop",
+    footer_address: "Abidjan, Côte d'Ivoire",
+    footer_instagram_url: "#",
+    footer_facebook_url: "https://facebook.com/itnaafrique",
+    footer_copyright: "© 2026 ITNA. Tous droits réservés.",
+};
+
+/**
+ * Fetch the full site config from Supabase (server-side only).
+ * Falls back to DEFAULTS for any missing key, so the site never breaks.
+ */
+export async function getSiteConfig(): Promise<SiteConfig> {
+    try {
+        const { data, error } = await supabaseAdmin
+            .from("itna_site_config")
+            .select("key, value");
+
+        if (error || !data) {
+            console.error("[getSiteConfig] Supabase error:", error?.message);
+            return DEFAULTS;
+        }
+
+        // Merge DB values over defaults
+        const config: SiteConfig = { ...DEFAULTS };
+        for (const row of data) {
+            if (row.key && row.value !== null && row.value !== undefined) {
+                config[row.key] = row.value;
+            }
+        }
+        return config;
+    } catch (e) {
+        console.error("[getSiteConfig] Unexpected error:", e);
+        return DEFAULTS;
+    }
+}
+
+/**
+ * Helper: return db URL if non-empty, otherwise return the fallback public path.
+ * Usage: imgSrc(config.hero_image, "/produits/default.webp")
+ */
+export function imgSrc(dbUrl: string | undefined, fallback: string): string {
+    if (dbUrl && dbUrl.trim() !== "") return dbUrl;
+    return fallback;
+}
