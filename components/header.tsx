@@ -68,7 +68,7 @@ export function Header({ config }: HeaderProps) {
           <Link href="/" className="flex items-center gap-2">
             <img src="/itna.svg" alt="ITNA Logo" className="h-8 w-8" />
             <span className="font-serif text-xl font-semibold text-primary hidden md:inline">
-              ITNA - Médecine Naturelle Africaine
+              ITNA - Médecine Naturelle Africaine.
             </span>
             {/* Mobile: show phone number */}
             <span className="font-poppins text-base font-extrabold text-primary md:hidden flex items-center gap-2">
