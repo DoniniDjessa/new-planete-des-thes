@@ -105,14 +105,14 @@ export default function ColonPropreClient({ config }: { config: SiteConfig }) {
     const discount = Math.round(((COLON_PROPRE.oldPrice - COLON_PROPRE.price) / COLON_PROPRE.oldPrice) * 100);
 
     return (
-        <main className="min-h-screen bg-background selection:bg-primary/20">
+        <main className="min-h-screen selection:bg-primary/20 transition-colors" style={{ backgroundColor: config.colon_color_bg || "#f8fafc", color: config.colon_color_text || "#0f172a" }}>
             {/* Minimal Header */}
-            <div className="fixed top-0 w-full h-16 bg-background/80 backdrop-blur-xl z-50 border-b border-border/40 flex items-center justify-between px-4 md:px-8">
-                <button onClick={() => router.back()} className="flex items-center gap-2 text-primary font-medium hover:text-primary/80 transition-colors">
+            <div className="fixed top-0 w-full h-16 bg-background/80 backdrop-blur-xl z-50 border-b border-border/40 flex items-center justify-between px-4 md:px-8 shadow-sm">
+                <button onClick={() => router.back()} className="flex items-center gap-2 text-primary font-bold hover:text-primary/80 transition-colors bg-white/50 px-3 py-1.5 rounded-full">
                     <ArrowLeft className="w-5 h-5" /> Retour
                 </button>
-                <div className="font-serif font-bold text-xl tracking-tight text-foreground">
-                    ITNA <span className="text-primary text-2xl">.</span>
+                <div className="font-serif font-black text-2xl tracking-tight !text-primary bg-white/50 px-4 py-1 rounded-full">
+                    ITNA <span className="text-[#FF8C00] text-3xl">.</span>
                 </div>
             </div>
 
@@ -227,6 +227,89 @@ export default function ColonPropreClient({ config }: { config: SiteConfig }) {
                     </div>
                 </div>
             </section>
+
+            {/* BLOG SECTION */}
+            <section className="py-24 px-4 border-y border-border/10">
+                <div className="max-w-6xl mx-auto">
+                    <div className="grid md:grid-cols-2 gap-12 lg:gap-20 items-center">
+                        <div className="order-2 md:order-1 relative aspect-[4/3] rounded-[2rem] overflow-hidden shadow-2xl">
+                            <img src={config.colon_blog_image1 || "https://images.unsplash.com/photo-1512428559087-560fa5ceab42?w=800&q=80"} alt="Blog" className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" />
+                            <div className="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent"></div>
+                        </div>
+                        <div className="order-1 md:order-2 space-y-6">
+                            <h2 className="text-3xl md:text-5xl font-serif font-extrabold text-primary leading-tight">{config.colon_blog_title1}</h2>
+                            <p className="text-lg md:text-xl font-medium leading-relaxed opacity-90">{config.colon_blog_text1}</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            {/* CARDS SECTION */}
+            <section className="py-24 px-4 bg-primary/5">
+                <div className="max-w-6xl mx-auto">
+                    <h2 className="text-3xl md:text-5xl font-serif font-extrabold text-center mb-16 text-primary">{config.colon_cards_title}</h2>
+                    <div className="grid md:grid-cols-3 gap-8">
+                        {[
+                            { title: config.colon_card1_title, text: config.colon_card1_text, icon: Sparkles },
+                            { title: config.colon_card2_title, text: config.colon_card2_text, icon: ShieldCheck },
+                            { title: config.colon_card3_title, text: config.colon_card3_text, icon: Heart }
+                        ].map((card, i) => (
+                            <div key={i} className="bg-card p-10 rounded-[2.5rem] shadow-xl shadow-primary/5 flex flex-col items-center text-center hover:-translate-y-2 transition-transform h-full border border-primary/10">
+                                <div className="w-20 h-20 bg-primary/10 rounded-full flex items-center justify-center mb-6 text-primary">
+                                    <card.icon className="w-10 h-10" />
+                                </div>
+                                <h3 className="text-2xl font-bold mb-4 text-foreground">{card.title}</h3>
+                                <p className="text-lg opacity-80 text-foreground">{card.text}</p>
+                            </div>
+                        ))}
+                    </div>
+                </div>
+            </section>
+
+            {/* BLOG Part 2 */}
+            <section className="py-24 px-4">
+                <div className="max-w-6xl mx-auto">
+                    <div className="grid md:grid-cols-2 gap-12 lg:gap-20 items-center">
+                        <div className="space-y-6 pr-0 md:pr-10">
+                            <h2 className="text-3xl md:text-5xl font-serif font-extrabold text-primary leading-tight">{config.colon_blog_title2}</h2>
+                            <p className="text-lg md:text-xl font-medium leading-relaxed opacity-90">{config.colon_blog_text2}</p>
+                        </div>
+                        <div className="relative aspect-[4/3] rounded-[2rem] overflow-hidden shadow-2xl">
+                            <img src={config.colon_blog_image2 || "https://images.unsplash.com/photo-1490645935967-10de6ba17061?w=800&q=80"} alt="Blog 2" className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" />
+                            <div className="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent"></div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            {/* TESTIMONIALS */}
+            <section className="py-24 px-4 bg-[#FF8C00]/5 border-y border-[#FF8C00]/20">
+                <div className="max-w-6xl mx-auto">
+                    <h2 className="text-3xl md:text-5xl font-serif font-extrabold text-center mb-16 text-[#FF8C00]">{config.colon_testimonials_title}</h2>
+                    <div className="grid md:grid-cols-3 gap-8">
+                        {[
+                            { name: config.colon_test1_name, text: config.colon_test1_text },
+                            { name: config.colon_test2_name, text: config.colon_test2_text },
+                            { name: config.colon_test3_name, text: config.colon_test3_text },
+                        ].map((t, i) => (
+                            <div key={i} className="bg-background p-10 rounded-[2.5rem] shadow-xl shadow-[#FF8C00]/10 border border-[#FF8C00]/20 relative flex flex-col">
+                                <div className="absolute top-6 right-8 opacity-10">
+                                    <Star className="w-24 h-24 text-[#FF8C00] fill-[#FF8C00]" />
+                                </div>
+                                <div className="flex text-[#FF8C00] mb-6 relative z-10">
+                                    <Star className="w-6 h-6 fill-current" /><Star className="w-6 h-6 fill-current" /><Star className="w-6 h-6 fill-current" /><Star className="w-6 h-6 fill-current" /><Star className="w-6 h-6 fill-current" />
+                                </div>
+                                <p className="font-serif text-xl italic mb-10 text-foreground relative z-10 font-medium">"{t.text}"</p>
+                                <div className="flex items-center gap-4 mt-auto relative z-10">
+                                    <div className="w-14 h-14 bg-[#FF8C00]/20 rounded-full flex items-center justify-center font-extrabold text-2xl text-[#FF8C00] shadow-inner">{t.name?.charAt(0) || "U"}</div>
+                                    <span className="font-extrabold text-lg text-foreground">{t.name}</span>
+                                </div>
+                            </div>
+                        ))}
+                    </div>
+                </div>
+            </section>
+
 
             {/* Order Form Layout */}
             <section id="order-form" className="py-24 px-4 bg-background">
