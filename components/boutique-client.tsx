@@ -1,12 +1,14 @@
 "use client";
 
 import { useState, useEffect, useMemo } from "react";
-import { Search, SlidersHorizontal, Star, Heart, X, ChevronDown, Package } from "lucide-react";
+import { Search, SlidersHorizontal, Star, Heart, X, ChevronDown, Package, ShoppingCart } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { motion, AnimatePresence } from "framer-motion";
 import Link from "next/link";
+import { toast } from "sonner";
 import { allData, type Product } from "@/lib/products-data";
+import { useCartStore } from "@/lib/cart-store";
 
 const CATEGORIES = ["Tous", "Digestion", "Détox", "Immunité", "Stress", "Sommeil", "Énergie", "Focus"];
 const TYPES = ["Tous", "Produits", "Kits"];
@@ -20,6 +22,21 @@ const MAX_PRICE = 150000;
 
 function ProductCard({ product }: { product: Product }) {
     const [fav, setFav] = useState(false);
+    const addItem = useCartStore((state) => state.addItem);
+
+    const handleAddToCart = (e: React.MouseEvent) => {
+        e.preventDefault();
+        e.stopPropagation();
+        addItem({
+            id: product.id,
+            name: product.name,
+            price: product.price,
+            image: product.image,
+            quantity: 1,
+        });
+        toast.success("Produit ajouté au panier !");
+    };
+
     return (
         <motion.div
             layout
@@ -82,12 +99,21 @@ function ProductCard({ product }: { product: Product }) {
                             <span className="text-[10px] text-foreground/50">({product.reviews})</span>
                         </div>
 
-                        {/* Price */}
-                        <div className="mt-auto pt-2 flex items-baseline gap-1.5">
-                            <span className="text-sm font-bold text-primary">{product.price.toLocaleString("fr-FR")} Fcfa</span>
-                            {product.oldPrice && (
-                                <span className="text-xs text-foreground/40 line-through">{product.oldPrice.toLocaleString("fr-FR")}</span>
-                            )}
+                        {/* Price & Cart Button */}
+                        <div className="mt-auto pt-2 flex items-center justify-between gap-1.5">
+                            <div>
+                                <span className="text-sm font-bold text-primary block">{product.price.toLocaleString("fr-FR")} Fcfa</span>
+                                {product.oldPrice && (
+                                    <span className="text-xs text-foreground/40 line-through">{product.oldPrice.toLocaleString("fr-FR")}</span>
+                                )}
+                            </div>
+                            <Button
+                                size="icon"
+                                className={`h-8 w-8 flex-shrink-0 rounded-full shadow-sm hover:scale-105 ${product.type === "kit" ? "bg-[#FF8C00]" : "bg-primary"} text-white`}
+                                onClick={handleAddToCart}
+                            >
+                                <ShoppingCart className="h-4 w-4" />
+                            </Button>
                         </div>
 
                         {/* Natural percent badge */}

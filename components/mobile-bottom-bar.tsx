@@ -1,19 +1,27 @@
 "use client";
 
+import { useState, useEffect } from "react";
 import { Home, Heart, ShoppingBag, User, Phone } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { motion } from "framer-motion";
+import { useCartStore } from "@/lib/cart-store";
 
 const navItems = [
   { icon: Home, label: "Accueil", href: "/" },
   { icon: Heart, label: "Favoris", href: "/favoris" },
-  { icon: ShoppingBag, label: "Panier", href: "/panier" },
-  { icon: User, label: "Compte", href: "/compte" },
+  { icon: ShoppingBag, label: "Panier", href: "/cart" },
+  { icon: User, label: "Compte", href: "/compte", hidden: true },
 ];
 
 export function MobileBottomBar() {
   const pathname = usePathname();
+  const [cartCount, setCartCount] = useState(0);
+  const items = useCartStore((state) => state.items);
+
+  useEffect(() => {
+    setCartCount(items.reduce((total, item) => total + item.quantity, 0));
+  }, [items]);
 
   return (
     <motion.nav
@@ -53,11 +61,10 @@ export function MobileBottomBar() {
                 >
                   <Link
                     href={item.href}
-                    className={`flex flex-col items-center gap-1 py-2 px-4 transition-colors ${
-                      isActive
-                        ? "text-[#FF8C00]"
-                        : "text-foreground/60 hover:text-primary"
-                    }`}
+                    className={`flex flex-col items-center gap-1 py-2 px-4 transition-colors ${isActive
+                      ? "text-[#FF8C00]"
+                      : "text-foreground/60 hover:text-primary"
+                      }`}
                   >
                     <item.icon className="h-5 w-5" />
                     <span className="text-[10px] font-medium">
@@ -81,16 +88,21 @@ export function MobileBottomBar() {
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: (index + 2) * 0.1 }}
                   whileTap={{ scale: 0.9 }}
+                  className={item.hidden ? "invisible" : ""}
                 >
                   <Link
                     href={item.href}
-                    className={`flex flex-col items-center gap-1 py-2 px-4 transition-colors ${
-                      isActive
-                        ? "text-[#FF8C00]"
-                        : "text-foreground/60 hover:text-primary"
-                    }`}
+                    className={`relative flex flex-col items-center gap-1 py-2 px-4 transition-colors ${isActive
+                      ? "text-[#FF8C00]"
+                      : "text-foreground/60 hover:text-primary"
+                      }`}
                   >
                     <item.icon className="h-5 w-5" />
+                    {item.href === "/cart" && cartCount > 0 && (
+                      <span className="absolute top-1 right-2 flex h-4 w-4 items-center justify-center rounded-full bg-[#FF8C00] text-[9px] font-bold text-white leading-none">
+                        {cartCount}
+                      </span>
+                    )}
                     <span className="text-[10px] font-medium">
                       {item.label}
                     </span>

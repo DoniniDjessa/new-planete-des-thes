@@ -5,6 +5,7 @@ import { Poppins } from "next/font/google";
 import { Analytics } from "@vercel/analytics/next";
 import { ThemeProvider } from "@/components/theme-provider";
 import { FacebookPixel } from "@/components/facebook-pixel";
+import { Toaster } from "sonner";
 import "./globals.css";
 
 const cormorantGaramond = Cormorant_Garamond({
@@ -55,7 +56,7 @@ export default function RootLayout({
     require("@/components/mobile-bottom-bar").MobileBottomBar;
   const GoToTop = require("@/components/go-to-top").GoToTop;
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
       <body
         className={`${inter.variable} ${cormorantGaramond.variable} ${poppins.variable} font-sans antialiased`}
       >
@@ -64,6 +65,7 @@ export default function RootLayout({
           {children}
           <GoToTop />
           <MobileBottomBar />
+          <Toaster position="top-center" richColors />
           <Analytics />
         </ThemeProvider>
       </body>

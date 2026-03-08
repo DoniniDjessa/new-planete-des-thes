@@ -52,6 +52,13 @@ const DEFAULTS: SiteConfig = {
     footer_instagram_url: "#",
     footer_facebook_url: "https://facebook.com/itnaafrique",
     footer_copyright: "© 2026 ITNA. Tous droits réservés.",
+    colon_title: "Libérez votre corps des toxines accumulées.",
+    colon_desc: "Une solution 100% naturelle pour nettoyer votre colon en profondeur, éliminer les toxines accumulées et retrouver un ventre plat et une digestion légère en quelques jours seulement.",
+    colon_price: "15000",
+    colon_old_price: "20000",
+    colon_symptoms: "Ballonnements, Constipation, Fatigue chronique, Prise de poids, Teint terne",
+    colon_ingredients: "Sené, Romarin, Menthe poivrée, Badiange",
+    colon_reviews_count: "128"
 };
 
 /**

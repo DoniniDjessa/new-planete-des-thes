@@ -1,10 +1,12 @@
 "use client";
 
 import { useState } from "react";
-import { Heart, Plus, Star } from "lucide-react";
+import { Heart, ShoppingCart, Star } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { motion, AnimatePresence } from "framer-motion";
+import { useCartStore } from "@/lib/cart-store";
+import { toast } from "sonner";
 
 const categories = [
   "Tous",
@@ -134,6 +136,19 @@ const products = [
 export function ShopProductGrid() {
   const [activeCategory, setActiveCategory] = useState("Tous");
   const [favorites, setFavorites] = useState<number[]>([]);
+  const addItem = useCartStore((state) => state.addItem);
+
+  const handleAddToCart = (e: React.MouseEvent, product: any) => {
+    e.preventDefault();
+    addItem({
+      id: product.id,
+      name: product.name,
+      price: product.price,
+      image: product.image || "/placeholder.svg",
+      quantity: 1,
+    });
+    toast.success("Produit ajouté au panier !");
+  };
 
   const filteredProducts =
     activeCategory === "Tous"
@@ -158,8 +173,8 @@ export function ShopProductGrid() {
               whileHover={{ scale: 1.05 }}
               whileTap={{ scale: 0.95 }}
               className={`whitespace-nowrap rounded-full px-5 py-2.5 text-sm font-medium transition-all ${activeCategory === cat
-                  ? "bg-[#FF8C00] text-white shadow-lg shadow-[#FF8C00]/30"
-                  : "bg-card text-foreground/70 hover:bg-secondary hover:text-primary shadow-sm"
+                ? "bg-[#FF8C00] text-white shadow-lg shadow-[#FF8C00]/30"
+                : "bg-card text-foreground/70 hover:bg-secondary hover:text-primary shadow-sm"
                 }`}
             >
               {cat}
@@ -193,8 +208,8 @@ export function ShopProductGrid() {
                   <button
                     onClick={() => toggleFavorite(product.id)}
                     className={`absolute right-3 top-3 z-10 flex h-8 w-8 items-center justify-center rounded-full transition-all ${favorites.includes(product.id)
-                        ? "bg-red-500 text-white"
-                        : "bg-card/80 backdrop-blur-sm text-foreground/40 hover:text-red-500"
+                      ? "bg-red-500 text-white"
+                      : "bg-card/80 backdrop-blur-sm text-foreground/40 hover:text-red-500"
                       }`}
                   >
                     <Heart
@@ -217,13 +232,6 @@ export function ShopProductGrid() {
                       className="h-full w-full object-contain transition-transform duration-500 group-hover:scale-105"
                     />
 
-                    {/* Quick Add Button - Orange FAB */}
-                    <Button
-                      size="icon"
-                      className="absolute bottom-3 right-3 h-10 w-10 rounded-full bg-[#FF8C00] text-white shadow-lg shadow-[#FF8C00]/30 opacity-0 transition-all duration-300 group-hover:opacity-100 hover:scale-110 hover:bg-[#FF8C00]/90"
-                    >
-                      <Plus className="h-5 w-5" />
-                    </Button>
                   </div>
 
                   {/* Content */}
@@ -255,16 +263,25 @@ export function ShopProductGrid() {
                       </div>
                     </div>
 
-                    {/* Price */}
-                    <div className="mt-3 flex items-center gap-2">
-                      <span className="text-base sm:text-lg font-bold text-primary">
-                        {product.price.toFixed(2)} Fcfa
-                      </span>
-                      {product.oldPrice && (
-                        <span className="text-xs text-foreground/40 line-through">
-                          {product.oldPrice.toFixed(2)} Fcfa
+                    {/* Price and Cart Button */}
+                    <div className="mt-3 flex items-center justify-between gap-1">
+                      <div>
+                        <span className="text-base sm:text-lg font-bold text-primary block">
+                          {product.price.toLocaleString("fr-FR")} Fcfa
                         </span>
-                      )}
+                        {product.oldPrice && (
+                          <span className="text-xs text-foreground/40 line-through">
+                            {product.oldPrice.toLocaleString("fr-FR")} Fcfa
+                          </span>
+                        )}
+                      </div>
+                      <Button
+                        size="icon"
+                        className="h-9 w-9 flex-shrink-0 rounded-full bg-[#FF8C00] text-white shadow-md hover:bg-[#FF8C00]/90 hover:scale-105"
+                        onClick={(e) => handleAddToCart(e, product)}
+                      >
+                        <ShoppingCart className="h-4 w-4" />
+                      </Button>
                     </div>
                   </div>
                 </Card>

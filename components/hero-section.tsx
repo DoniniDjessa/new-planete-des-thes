@@ -40,16 +40,26 @@ export function HeroSection({ config }: HeroSectionProps) {
               {config.hero_subtitle}
             </p>
 
-            <div className="mt-8 flex flex-col gap-4 sm:flex-row">
-              <Link href="#boutique">
+            <div className="mt-8 flex flex-row gap-2 sm:gap-4 w-full">
+              <Link href="#boutique" className="flex-1 flex">
                 <Button
                   size="lg"
-                  className="group gap-2 rounded-full bg-primary px-8 py-6 text-base font-extrabold text-primary-foreground shadow-[0_10px_30px_rgba(27,67,50,0.3)] transition-all hover:shadow-[0_15px_40px_rgba(27,67,50,0.4)]"
+                  className="group rounded-3xl sm:rounded-full w-full h-full min-h-[56px] bg-primary px-2 sm:px-8 py-3 sm:py-6 text-[13px] sm:text-base font-extrabold text-primary-foreground shadow-[0_10px_30px_rgba(27,67,50,0.3)] transition-all hover:shadow-[0_15px_40px_rgba(27,67,50,0.4)] whitespace-normal leading-[1.2] flex-col sm:flex-row gap-1 sm:gap-2 text-center"
                 >
-                  {config.hero_cta}
-                  <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+                  <span>{config.hero_cta}</span>
+                  <ArrowRight className="h-3.5 w-3.5 sm:h-4 sm:w-4 shrink-0 transition-transform group-hover:translate-x-1" />
+                </Button>
+              </Link> <Link href="/colon-propre" className="flex-1 flex">
+                <Button
+                  size="lg"
+                  variant="outline"
+                  className="group rounded-3xl sm:rounded-full w-full h-full min-h-[56px] bg-[#FF8C00] border-0 px-2 sm:px-8 py-3 sm:py-6 text-[13px] sm:text-base font-extrabold text-white shadow-[0_10px_30px_rgba(255,140,0,0.3)] transition-all hover:bg-[#E67E00] hover:shadow-[0_15px_40px_rgba(255,140,0,0.4)] whitespace-normal leading-[1.2] flex-col sm:flex-row gap-1 sm:gap-2 text-center"
+                >
+                  <span>Voir le colon propre</span>
+                  <Sparkles className="h-3.5 w-3.5 sm:h-4 sm:w-4 shrink-0" />
                 </Button>
               </Link>
+
             </div>
 
             {/* Trust badges */}

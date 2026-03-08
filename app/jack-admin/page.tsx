@@ -6,7 +6,7 @@ import {
     Globe, ShoppingBag, Package, LogOut, ChevronDown, Save, Tag,
     Loader2, ExternalLink, Clock, CheckCircle2, Truck,
     XCircle, Phone, Mail, MapPin, RefreshCw, X, ChevronRight, Plus,
-    PanelLeftOpen, PanelLeftClose, Pencil, Star
+    PanelLeftOpen, PanelLeftClose, Pencil, Star, MessageSquare
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -25,6 +25,10 @@ interface Order {
     notes: string; address: string; created_at: string;
     items: { name: string; quantity: number; price: number }[];
 }
+interface ContactMessage {
+    id: string; message: string; status: string;
+    phone?: string; created_at: string;
+}
 interface Product {
     id: string; type: string; name: string; category: string;
     price: number; old_price: number | null; rating: number; reviews: number;
@@ -40,6 +44,7 @@ const SECTION_META: Record<string, { icon: string; label: string; help: string }
     produits: { icon: "🛒", label: "Section produits", help: "Titres des sections de la boutique." },
     protocole: { icon: "🌿", label: "Section protocole", help: "Textes de la section 'Protocole de bien-être'." },
     contact: { icon: "💬", label: "Section contact", help: "Textes du formulaire de contact." },
+    colon: { icon: "🩺", label: "Colon Propre", help: "Informations de la page spéciale de ce produit." },
     trust: { icon: "✅", label: "Arguments de confiance", help: "3 badges qui rassurent vos visiteurs." },
     colors: { icon: "🎨", label: "Couleurs", help: "Codes couleurs #XXXXXX. Ne modifiez que si vous êtes sûr." },
     footer: { icon: "📞", label: "Pied de page", help: "Coordonnées, slogan et liens tout en bas." },
@@ -54,7 +59,7 @@ const STATUS: Record<string, { label: string; bg: string; icon: React.ReactNode 
 };
 
 // SECTION ORDER
-const SECTION_ORDER = ["header", "hero", "banner", "produits", "protocole", "contact", "trust", "colors", "footer"];
+const SECTION_ORDER = ["header", "hero", "banner", "produits", "colon", "protocole", "contact", "trust", "colors", "footer"];
 
 // ─── Memoized iframe — never re-renders unless key changes ───────────
 const StableIframe = memo(function StableIframe({ previewKey }: { previewKey: number }) {
@@ -68,7 +73,7 @@ const StableIframe = memo(function StableIframe({ previewKey }: { previewKey: nu
 // ─── Main ────────────────────────────────────────────────────────────
 export default function AdminDashboard() {
     const router = useRouter();
-    const [tab, setTab] = useState<"site" | "produits" | "tags" | "commandes">("site");
+    const [tab, setTab] = useState<"site" | "produits" | "tags" | "commandes" | "messages">("site");
     const [sidebarExpanded, setSidebarExpanded] = useState(false);
 
     // site config
@@ -93,9 +98,15 @@ export default function AdminDashboard() {
     const [selectedOrder, setSelectedOrder] = useState<Order | null>(null);
     const [updatingStatus, setUpdatingStatus] = useState(false);
 
+    // messages
+    const [messages, setMessages] = useState<ContactMessage[]>([]);
+    const [messagesLoading, setMessagesLoading] = useState(false);
+    const [selectedMessage, setSelectedMessage] = useState<ContactMessage | null>(null);
+
     useEffect(() => { loadConfigs(); }, []);
     useEffect(() => { if (tab === "commandes") loadOrders(); }, [tab]);
     useEffect(() => { if (tab === "produits") loadProducts(); }, [tab]);
+    useEffect(() => { if (tab === "messages") loadMessages(); }, [tab]);
 
     async function loadConfigs() {
         try {
@@ -114,6 +125,16 @@ export default function AdminDashboard() {
             setOrders(Array.isArray(data) ? data : []);
         } catch { toast.error("Erreur de chargement des commandes"); }
         finally { setOrdersLoading(false); }
+    }
+
+    async function loadMessages() {
+        setMessagesLoading(true);
+        try {
+            const res = await fetch("/api/admin/messages");
+            const data = await res.json();
+            setMessages(Array.isArray(data) ? data : []);
+        } catch { toast.error("Erreur de chargement des messages"); }
+        finally { setMessagesLoading(false); }
     }
 
     async function loadProducts() {
@@ -186,7 +207,21 @@ export default function AdminDashboard() {
         finally { setUpdatingStatus(false); }
     }
 
+    async function updateMessageStatus(id: string, status: string) {
+        try {
+            const res = await fetch("/api/admin/messages", {
+                method: "PUT",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ id, status }),
+            });
+            if (!res.ok) throw new Error();
+            setMessages(prev => prev.map(m => m.id === id ? { ...m, status } : m));
+            setSelectedMessage(prev => prev ? { ...prev, status } : null);
+        } catch { toast.error("Erreur"); }
+    }
+
     const pendingCount = orders.filter(o => o.status === "pending").length;
+    const unreadMsgCount = messages.filter(m => m.status === "unread").length;
     const sections = configs.reduce((acc, c) => {
         if (!acc[c.section]) acc[c.section] = [];
         acc[c.section].push(c);
@@ -224,6 +259,7 @@ export default function AdminDashboard() {
         { id: "produits" as const, icon: Package, label: "Produits", badge: 0 },
         { id: "tags" as const, icon: Tag, label: "Tags", badge: 0 },
         { id: "commandes" as const, icon: ShoppingBag, label: "Commandes", badge: pendingCount },
+        { id: "messages" as const, icon: MessageSquare, label: "Messages", badge: unreadMsgCount },
     ];
 
     // ─── Sidebar ──────────────────────────────────────────────────────
@@ -238,12 +274,7 @@ export default function AdminDashboard() {
             </div>
 
             <nav className="flex-1 p-2 space-y-1">
-                {[
-                    { id: "site" as const, icon: Globe, label: "Site", badge: 0 },
-                    { id: "produits" as const, icon: Package, label: "Produits", badge: 0 },
-                    { id: "tags" as const, icon: Tag, label: "Tags", badge: 0 },
-                    { id: "commandes" as const, icon: ShoppingBag, label: "Commandes", badge: pendingCount },
-                ].map(item => (
+                {NAV_ITEMS.map(item => (
                     <button
                         key={item.id}
                         onClick={() => setTab(item.id)}
@@ -557,6 +588,84 @@ export default function AdminDashboard() {
         </div>
     );
 
+    // ─── Messages Panel ───────────────────────────────────────────────
+    const MessagesPanel = () => (
+        <div className="flex gap-5 h-full overflow-hidden">
+            <div className={`flex-1 overflow-y-auto ${selectedMessage ? "hidden lg:block" : ""}`}>
+                <div className="flex items-center justify-between mb-4">
+                    <p className="text-sm font-semibold text-muted-foreground">{messages.length} message{messages.length !== 1 ? "s" : ""}</p>
+                    <Button variant="outline" size="sm" onClick={loadMessages} disabled={messagesLoading} className="h-7 text-xs">
+                        <RefreshCw className={`w-3 h-3 mr-1.5 ${messagesLoading ? "animate-spin" : ""}`} />Actualiser
+                    </Button>
+                </div>
+                {messagesLoading ? (
+                    <div className="flex items-center gap-2 text-xs text-muted-foreground py-10">
+                        <Loader2 className="w-4 h-4 animate-spin" />Chargement…
+                    </div>
+                ) : messages.length === 0 ? (
+                    <div className="text-center py-20 text-muted-foreground">
+                        <MessageSquare className="w-10 h-10 mx-auto mb-3 opacity-20" />
+                        <p className="text-sm font-medium">Aucun message</p>
+                    </div>
+                ) : (
+                    <div className="border rounded-xl overflow-hidden shadow-sm">
+                        <table className="w-full text-xs">
+                            <thead>
+                                <tr className="bg-muted text-muted-foreground uppercase text-[10px] font-semibold">
+                                    <th className="text-left px-4 py-2.5">Date</th>
+                                    <th className="text-left px-4 py-2.5">Extrait</th>
+                                    <th className="text-left px-4 py-2.5">Statut</th>
+                                    <th className="px-4 py-2.5 w-8"></th>
+                                </tr>
+                            </thead>
+                            <tbody className="divide-y divide-border">
+                                {messages.map(msg => (
+                                    <tr key={msg.id} onClick={() => { setSelectedMessage(msg); if (msg.status === "unread") updateMessageStatus(msg.id, "read"); }}
+                                        className={`hover:bg-muted/50 cursor-pointer transition-colors ${selectedMessage?.id === msg.id ? "bg-primary/5" : ""} ${msg.status === "unread" ? "font-bold text-foreground" : "text-muted-foreground"}`}>
+                                        <td className="px-4 py-2.5 whitespace-nowrap">
+                                            {new Date(msg.created_at).toLocaleDateString("fr-FR")}
+                                        </td>
+                                        <td className="px-4 py-2.5 max-w-[200px] truncate">{msg.message}</td>
+                                        <td className="px-4 py-2.5">
+                                            {msg.status === "unread" ? <span className="bg-blue-100 text-blue-700 px-2 py-0.5 rounded-full text-[10px]">Non lu</span> :
+                                                msg.status === "read" ? <span className="bg-gray-100 text-gray-700 px-2 py-0.5 rounded-full text-[10px]">Lu</span> :
+                                                    <span className="bg-orange-100 text-orange-700 px-2 py-0.5 rounded-full text-[10px]">Archivé</span>}
+                                        </td>
+                                        <td className="px-4 py-2.5"><ChevronRight className="w-3.5 h-3.5 opacity-50" /></td>
+                                    </tr>
+                                ))}
+                            </tbody>
+                        </table>
+                    </div>
+                )}
+            </div>
+            {selectedMessage && (
+                <div className="w-80 flex-shrink-0 overflow-y-auto border rounded-xl shadow-sm p-4 space-y-4 bg-card">
+                    <div className="flex items-center justify-between border-b pb-3">
+                        <p className="font-semibold text-sm">Contenu du message</p>
+                        <button onClick={() => setSelectedMessage(null)} className="text-muted-foreground hover:text-foreground"><X className="w-4 h-4" /></button>
+                    </div>
+                    <div className="text-xs text-muted-foreground flex justify-between items-center border-b pb-2">
+                        <p>Reçu le : {new Date(selectedMessage.created_at).toLocaleString("fr-FR")}</p>
+                        {selectedMessage.phone && (
+                            <p className="font-semibold text-primary">📞 {selectedMessage.phone}</p>
+                        )}
+                    </div>
+                    <div className="bg-muted p-4 rounded-xl text-sm leading-relaxed whitespace-pre-wrap">
+                        {selectedMessage.message}
+                    </div>
+                    {selectedMessage.status !== "archived" && (
+                        <div className="pt-4 border-t">
+                            <Button variant="outline" size="sm" className="w-full text-xs" onClick={() => updateMessageStatus(selectedMessage.id, "archived")}>
+                                Archiver le message
+                            </Button>
+                        </div>
+                    )}
+                </div>
+            )}
+        </div>
+    );
+
     // ─── Render ───────────────────────────────────────────────────────
     return (
         <div className="flex h-screen bg-background overflow-hidden">
@@ -564,14 +673,19 @@ export default function AdminDashboard() {
             <div className="flex-1 flex flex-col min-w-0 overflow-hidden">
                 <header className="flex-shrink-0 h-14 flex items-center justify-between px-4 bg-card border-b">
                     <div>
-                        <p className="font-semibold text-sm leading-none">
-                            {tab === "site" ? "🌐 Éditeur du site" : tab === "produits" ? "📦 Produits" : tab === "tags" ? "🏷️ Tags" : "🛍️ Commandes"}
+                        <p className="font-semibold text-sm leading-none flex items-center gap-2">
+                            {tab === "site" ? "🌐 Éditeur du site" :
+                                tab === "produits" ? "📦 Produits" :
+                                    tab === "tags" ? "🏷️ Tags" :
+                                        tab === "messages" ? "💬 Messages" :
+                                            "🛍️ Commandes"}
                         </p>
                         <p className="text-[10px] text-muted-foreground mt-0.5">
-                            {tab === "site" ? "Modifiez les textes et images de votre site. Cliquez 'Actualiser' après chaque sauvegarde." :
-                                tab === "produits" ? "Cliquez sur un produit pour le modifier, ou créez-en un nouveau." :
-                                    tab === "tags" ? "Gérez les ingrédients et symptômes utilisés dans les fiches produits." :
-                                        "Consultez et mettez à jour le statut de vos commandes."}
+                            {tab === "site" ? "Modifiez les textes et images de votre site." :
+                                tab === "produits" ? "Modifiez ou ajoutez des produits." :
+                                    tab === "tags" ? "Gérez les ingrédients et symptômes." :
+                                        tab === "messages" ? "Messages envoyés depuis la page d'accueil." :
+                                            "Gérez les commandes."}
                         </p>
                     </div>
                     <a href="/" target="_blank" rel="noopener">
@@ -585,6 +699,7 @@ export default function AdminDashboard() {
                     {tab === "produits" && <ProductsPanel />}
                     {tab === "tags" && <TagsManager />}
                     {tab === "commandes" && <OrdersPanel />}
+                    {tab === "messages" && <MessagesPanel />}
                 </main>
             </div>
         </div>

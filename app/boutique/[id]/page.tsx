@@ -22,9 +22,8 @@ import Link from "next/link";
 import { ShopHeader } from "@/components/shop-header";
 import { getProductById, getSimilarProducts, type Product } from "@/lib/products-data";
 import { imgSrc } from "@/lib/utils";
-
-/* ─────────── cart counter (static for now) ─────────── */
-const CART_COUNT = 2;
+import { useCartStore } from "@/lib/cart-store";
+import { toast } from "sonner";
 
 /* ─────────── Fetch product from DB (client-side) ─────────── */
 async function fetchProductFromDB(id: string | number): Promise<Product | null> {
@@ -71,6 +70,25 @@ function MiniProductCard({ product }: { product: Product }) {
                     <Badge className="absolute left-2 top-2 text-[10px] border-0 bg-primary/80 text-primary-foreground px-2 py-0.5">
                         {product.category}
                     </Badge>
+                    <Button
+                        size="icon"
+                        className="absolute bottom-2 right-2 h-7 w-7 rounded-full bg-primary text-primary-foreground opacity-100 lg:opacity-0 lg:group-hover:opacity-100 shadow-lg transition-all duration-300 hover:scale-110"
+                        onClick={(e) => {
+                            e.preventDefault();
+                            e.stopPropagation();
+                            const src = imgSrc(product.image, `/produits/${product.name.toLowerCase().replace(/\s+/g, '-')}.webp`);
+                            useCartStore.getState().addItem({
+                                id: product.id,
+                                name: product.name,
+                                price: product.price,
+                                image: src,
+                                quantity: 1,
+                            });
+                            toast.success("Produit ajouté au panier !");
+                        }}
+                    >
+                        <ShoppingCart className="h-3 w-3" />
+                    </Button>
                 </div>
                 <div className="p-3">
                     <h4 className="font-serif text-sm font-bold text-foreground line-clamp-2 leading-tight">
@@ -96,10 +114,11 @@ function Divider() {
 /* ─────────── Shared info block ─────────── */
 function ProductInfo({
     product,
-    qty, setQty, liked, setLiked, isDesktop = false,
+    qty, setQty, liked, setLiked, isDesktop = false, onAddToCart
 }: {
     product: Product; qty: number; setQty: (n: number) => void;
     liked: boolean; setLiked: (v: boolean) => void; isDesktop?: boolean;
+    onAddToCart: () => void;
 }) {
     const discount = product.oldPrice
         ? Math.round(((product.oldPrice - product.price) / product.oldPrice) * 100)
@@ -234,9 +253,9 @@ function ProductInfo({
                 </div>
             </div>
 
-            {/* Desktop price + CTA */}
-            {isDesktop && (
-                <div className="mt-8">
+            {/* Universal price + CTA */}
+            <div className="mt-8">
+                {isDesktop && (
                     <div className="flex items-end gap-3 mb-4">
                         <span className="text-3xl font-extrabold text-primary">
                             {(product.price * qty).toLocaleString("fr-FR")} Fcfa
@@ -247,12 +266,15 @@ function ProductInfo({
                             </span>
                         )}
                     </div>
-                    <Button className="w-full rounded-full bg-primary text-primary-foreground h-13 text-base font-bold shadow-lg shadow-primary/20 hover:bg-primary/90 flex items-center gap-2">
-                        <ShoppingCart className="h-5 w-5" />
-                        Ajouter au panier
-                    </Button>
-                </div>
-            )}
+                )}
+                <Button
+                    onClick={onAddToCart}
+                    className="w-full rounded-full bg-primary text-primary-foreground h-13 text-base font-bold shadow-lg shadow-primary/20 hover:bg-primary/90 flex items-center justify-center gap-2"
+                >
+                    <ShoppingCart className="h-5 w-5" />
+                    Ajouter au panier
+                </Button>
+            </div>
         </div>
     );
 }
@@ -266,7 +288,35 @@ export default function ProductDetailPage() {
     const [product, setProduct] = useState<Product | null>(null);
     const [loading, setLoading] = useState(true);
 
+    const addItem = useCartStore((state) => state.addItem);
+    const items = useCartStore((state) => state.items);
+    const [cartCount, setCartCount] = useState(0);
+
     const rawId = String(params.id);
+
+    useEffect(() => {
+        setCartCount(items.reduce((total, item) => total + item.quantity, 0));
+    }, [items]);
+
+    const handleAddToCart = () => {
+        if (!product) return;
+        const resolvedImage = imgSrc(product.image, `/produits/${product.name.toLowerCase().replace(/\s+/g, '-')}.webp`);
+        addItem({
+            id: product.id,
+            name: product.name,
+            price: product.price,
+            image: resolvedImage,
+            quantity: qty
+        });
+        toast.success("Produit ajouté au panier !", {
+            description: `${qty} x ${product.name}`,
+            action: {
+                label: "Voir le panier",
+                onClick: () => router.push("/cart"),
+            },
+        });
+        // Cart count will automatically update via useEffect listening to items
+    };
 
     useEffect(() => {
         async function load() {
@@ -347,7 +397,7 @@ export default function ProductDetailPage() {
                     </div>
 
                     <div className="py-2">
-                        <ProductInfo product={product} qty={qty} setQty={setQty} liked={liked} setLiked={setLiked} isDesktop={true} />
+                        <ProductInfo product={product} qty={qty} setQty={setQty} liked={liked} setLiked={setLiked} isDesktop={true} onAddToCart={handleAddToCart} />
                     </div>
                 </div>
 
@@ -383,13 +433,13 @@ export default function ProductDetailPage() {
                             <img src="/itna.svg" alt="ITNA" className="h-6 w-6 flex-shrink-0" />
                             <span className="font-serif text-sm font-semibold text-primary truncate">ITNA</span>
                         </Link>
-                        <Link href="/boutique" className="flex-shrink-0">
+                        <Link href="/cart" className="flex-shrink-0">
                             <div className="flex items-center gap-1.5 rounded-full bg-primary text-primary-foreground px-3 py-1.5 shadow-md">
                                 <ShoppingBag className="h-4 w-4" />
                                 <span className="text-xs font-semibold">Panier</span>
-                                {CART_COUNT > 0 && (
+                                {cartCount > 0 && (
                                     <span className="flex h-4 w-4 items-center justify-center rounded-full bg-[#FF8C00] text-[9px] font-bold leading-none">
-                                        {CART_COUNT}
+                                        {cartCount}
                                     </span>
                                 )}
                             </div>
@@ -436,7 +486,7 @@ export default function ProductDetailPage() {
                 </div>
 
                 <div className="relative z-10 -mt-8 rounded-t-[2rem] bg-background shadow-[0_-8px_30px_rgba(0,0,0,0.12)] px-5 pt-7">
-                    <ProductInfo product={product} qty={qty} setQty={setQty} liked={liked} setLiked={setLiked} isDesktop={false} />
+                    <ProductInfo product={product} qty={qty} setQty={setQty} liked={liked} setLiked={setLiked} isDesktop={false} onAddToCart={handleAddToCart} />
 
                     {similar.length > 0 && (
                         <div className="mt-2 mb-6">
@@ -466,7 +516,10 @@ export default function ProductDetailPage() {
                             </p>
                         )}
                     </div>
-                    <Button className="flex-1 rounded-full bg-primary text-primary-foreground h-12 text-sm font-bold shadow-lg shadow-primary/20 hover:bg-primary/90 flex items-center justify-center gap-2">
+                    <Button
+                        onClick={handleAddToCart}
+                        className="flex-1 rounded-full bg-primary text-primary-foreground h-12 text-sm font-bold shadow-lg shadow-primary/20 hover:bg-primary/90 flex items-center justify-center gap-2"
+                    >
                         <ShoppingCart className="h-4 w-4" />
                         Ajouter au panier
                     </Button>

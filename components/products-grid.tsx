@@ -1,10 +1,12 @@
 "use client";
 
 import { useRef, useEffect } from "react";
-import { Star, Plus, ArrowRight, CheckCircle2, Package } from "lucide-react";
+import { Star, ShoppingCart, ArrowRight, CheckCircle2, Package } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import Link from "next/link";
+import { useCartStore } from "@/lib/cart-store";
+import { toast } from "sonner";
 import { imgSrc } from "@/lib/utils";
 import type { Product } from "@/lib/products-data";
 import type { SiteConfig } from "@/lib/site-config";
@@ -14,6 +16,20 @@ import type { ProductsData } from "@/lib/get-products";
 function ProductCard({ product }: { product: Product }) {
   // Use DB image if non-empty, otherwise fall back to the local /produits/ path
   const resolvedImage = imgSrc(product.image, `/produits/${product.name.toLowerCase().replace(/\s+/g, '-')}.webp`);
+  const addItem = useCartStore((state) => state.addItem);
+
+  const handleAddToCart = (e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    addItem({
+      id: product.id,
+      name: product.name,
+      price: product.price,
+      image: resolvedImage,
+      quantity: 1,
+    });
+    toast.success("Produit ajouté au panier !");
+  };
 
   return (
     <Link href={`/boutique/${product.id}`} className="group block h-full">
@@ -25,13 +41,6 @@ function ProductCard({ product }: { product: Product }) {
             className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
             onError={e => { (e.target as HTMLImageElement).src = "https://placehold.co/400x400?text=ITNA"; }}
           />
-          <Button
-            size="icon"
-            className="absolute bottom-3 right-3 h-8 w-8 rounded-full bg-primary text-primary-foreground opacity-0 shadow-lg transition-all duration-300 group-hover:opacity-100 hover:scale-110"
-            onClick={(e) => e.preventDefault()}
-          >
-            <Plus className="h-4 w-4" />
-          </Button>
           <Badge className="absolute left-3 top-3 text-[10px] px-2 py-0.5 border-0 bg-primary/80 text-primary-foreground backdrop-blur-sm">
             {product.category}
           </Badge>
@@ -49,15 +58,24 @@ function ProductCard({ product }: { product: Product }) {
             </div>
             <span className="text-[10px] text-foreground/50">({product.reviews})</span>
           </div>
-          <div className="mt-auto pt-2 flex items-center gap-1.5">
-            <span className="text-sm font-bold text-primary">
-              {product.price.toLocaleString("fr-FR")} Fcfa
-            </span>
-            {product.oldPrice && (
-              <span className="text-xs text-foreground/40 line-through">
-                {product.oldPrice.toLocaleString("fr-FR")}
+          <div className="mt-auto pt-2 flex items-center justify-between gap-1.5">
+            <div>
+              <span className="text-sm font-bold text-primary block">
+                {product.price.toLocaleString("fr-FR")} Fcfa
               </span>
-            )}
+              {product.oldPrice && (
+                <span className="text-xs text-foreground/40 line-through">
+                  {product.oldPrice.toLocaleString("fr-FR")}
+                </span>
+              )}
+            </div>
+            <Button
+              size="icon"
+              className="h-8 w-8 flex-shrink-0 rounded-full bg-primary text-primary-foreground shadow-sm hover:scale-105"
+              onClick={handleAddToCart}
+            >
+              <ShoppingCart className="h-4 w-4" />
+            </Button>
           </div>
         </div>
       </div>
@@ -68,6 +86,20 @@ function ProductCard({ product }: { product: Product }) {
 /* ─────────────────────── KIT CARD ─────────────────────── */
 function KitCard({ product }: { product: Product }) {
   const resolvedImage = imgSrc(product.image, `/produits/${product.name.toLowerCase().replace(/\s+/g, '-')}.webp`);
+  const addItem = useCartStore((state) => state.addItem);
+
+  const handleAddToCart = (e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    addItem({
+      id: product.id,
+      name: product.name,
+      price: product.price,
+      image: resolvedImage,
+      quantity: 1,
+    });
+    toast.success("Kit ajouté au panier !");
+  };
 
   return (
     <Link href={`/boutique/${product.id}`} className="group block h-full">
@@ -123,9 +155,13 @@ function KitCard({ product }: { product: Product }) {
                 </p>
               )}
             </div>
-            <span className="text-[10px] font-semibold text-[#FF8C00] flex items-center gap-0.5">
-              Découvrir <ArrowRight className="h-2.5 w-2.5" />
-            </span>
+            <Button
+              size="icon"
+              className="h-8 w-8 flex-shrink-0 rounded-full bg-[#FF8C00] text-primary-foreground shadow-sm hover:scale-105"
+              onClick={handleAddToCart}
+            >
+              <ShoppingCart className="h-4 w-4" />
+            </Button>
           </div>
         </div>
       </div>

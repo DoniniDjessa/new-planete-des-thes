@@ -6,6 +6,7 @@ import { Search, ShoppingCart, User, Menu, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import type { SiteConfig } from "@/lib/site-config";
+import { useCartStore } from "@/lib/cart-store";
 
 interface HeaderProps {
   config: SiteConfig;
@@ -14,6 +15,14 @@ interface HeaderProps {
 export function Header({ config }: HeaderProps) {
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+
+  // Use a local state for cart count to avoid hydration mismatch
+  const [cartCount, setCartCount] = useState(0);
+  const items = useCartStore((state) => state.items);
+
+  useEffect(() => {
+    setCartCount(items.reduce((total, item) => total + item.quantity, 0));
+  }, [items]);
 
   useEffect(() => {
     const handleScroll = () => setIsScrolled(window.scrollY > 100);
@@ -104,9 +113,16 @@ export function Header({ config }: HeaderProps) {
                 className="w-40 bg-transparent text-sm text-foreground placeholder:text-muted-foreground focus:outline-none"
               />
             </div>
-            <Button variant="ghost" size="icon" className="hidden sm:flex">
-              <ShoppingCart className="h-5 w-5" />
-            </Button>
+            <Link href="/cart">
+              <Button variant="ghost" size="icon" className="hidden sm:flex relative">
+                <ShoppingCart className="h-5 w-5" />
+                {cartCount > 0 && (
+                  <span className="absolute -top-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full bg-[#FF8C00] text-[9px] font-bold text-white leading-none">
+                    {cartCount}
+                  </span>
+                )}
+              </Button>
+            </Link>
             <Button variant="ghost" size="icon" className="hidden sm:flex">
               <User className="h-5 w-5" />
             </Button>

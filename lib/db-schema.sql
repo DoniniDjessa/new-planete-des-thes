@@ -39,6 +39,15 @@ create table if not exists itna_orders (
   updated_at      timestamptz not null default now()
 );
 
+-- Messages / Contact
+create table if not exists itna_messages (
+  id              uuid        primary key default gen_random_uuid(),
+  message         text        not null,
+  status          text        not null default 'unread', -- unread | read | archived
+  phone           text,
+  created_at      timestamptz not null default now()
+);
+
 -- Site config (key-value store for editable site content)
 create table if not exists itna_site_config (
   key         text        primary key,
