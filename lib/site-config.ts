@@ -4,7 +4,7 @@ export type SiteConfig = Record<string, string>;
 
 // Fallback defaults so the site never breaks even if DB is empty
 const DEFAULTS: SiteConfig = {
-    header_phone: "+2250708912533",
+    header_phone: "+2250708745727",
     header_facebook_url: "https://facebook.com/itnaafrique",
     header_facebook_label: "Facebook",
     hero_badge: "Achetez vos médicaments naturels africains en ligne",

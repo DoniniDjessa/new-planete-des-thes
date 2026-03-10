@@ -129,15 +129,15 @@ export function MobileBottomBar() {
         className="absolute left-1/2 -translate-x-1/2 -top-7"
       >
         <a
-          href="tel:+2250708912533"
+          href="tel:+2250708745727"
           className="relative flex h-14 w-14 items-center justify-center rounded-full bg-[#FF8C00] text-white shadow-lg shadow-[#FF8C00]/30"
-          aria-label="Appeler +2250708912533"
+          aria-label="Appeler +2250708745727"
         >
           <Phone className="h-6 w-6" />
-          <span className="sr-only">Appeler +2250708912533</span>
+          <span className="sr-only">Appeler +2250708745727</span>
         </a>
         <div className="absolute -bottom-5 left-1/2 -translate-x-1/2 text-[10px] font-extrabold text-white/90">
-          +2250708912533
+          +2250708745727
         </div>
       </motion.div>
     </motion.nav>

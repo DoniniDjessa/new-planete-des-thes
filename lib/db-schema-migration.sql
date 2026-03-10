@@ -7,7 +7,7 @@
 insert into itna_site_config (key, value, label, section) values
 
   -- ── HEADER ──────────────────────────────────────────────────────
-  ('header_phone',              '+2250708912533',                                                             'Numéro de téléphone',           'header'),
+  ('header_phone',              '+2250708745727',                                                             'Numéro de téléphone',           'header'),
   ('header_facebook_url',       'https://facebook.com/itnaafrique',                                          'Lien page Facebook',             'header'),
   ('header_facebook_label',     'Facebook',                                                                   'Texte lien Facebook',           'header'),
 
