@@ -378,12 +378,9 @@ export default function ColonPropreClient({ config }: { config: SiteConfig }) {
                                         <span className="text-lg font-medium">Prix total à payer :</span>
                                         <span className="text-3xl font-extrabold text-primary">{(COLON_PROPRE.price * qty).toLocaleString("fr-FR")} Fcfa</span>
                                     </div>
-                                    <Button type="submit" disabled={submitting} className="w-full h-16 text-lg font-bold rounded-full shadow-xl shadow-primary/20">
-                                        {submitting ? (
-                                            <span className="flex items-center gap-2"><Loader2 className="h-5 w-5 animate-spin" /> Envoi en cours...</span>
-                                        ) : (
-                                            <span className="flex items-center gap-2"><CheckCircle2 className="h-6 w-6" /> Confirmer ma commande directe</span>
-                                        )}
+                                    <Button type="submit" disabled={submitting} className="w-full h-16 text-lg font-bold rounded-full shadow-xl shadow-primary/20 flex items-center justify-center gap-2">
+                                        {submitting ? <Loader2 className="h-5 w-5 animate-spin" /> : <CheckCircle2 className="h-6 w-6" />}
+                                        <span suppressHydrationWarning>{submitting ? "Envoi en cours..." : "Confirmer ma commande directe"}</span>
                                     </Button>
                                     <p className="text-center text-sm text-foreground/50 mt-4 font-medium flex items-center justify-center gap-2">
                                         <Truck className="w-4 h-4" /> Livraison rapide et sécurisée.

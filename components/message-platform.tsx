@@ -102,9 +102,10 @@ export function MessagePlatform({ config }: MessagePlatformProps) {
                 <Button
                   type="submit"
                   disabled={sending}
-                  className="rounded-full bg-primary text-white font-extrabold px-8 py-4 shadow-lg hover:bg-accent transition-all h-14"
+                  className="rounded-full bg-primary text-white font-extrabold px-8 py-4 shadow-lg hover:bg-accent transition-all h-14 flex items-center justify-center gap-2"
                 >
-                  {sending ? <Loader2 className="w-5 h-5 animate-spin" /> : config.contact_send_btn}
+                  {sending && <Loader2 className="w-5 h-5 animate-spin" />}
+                  <span suppressHydrationWarning>{sending ? "Envoi..." : config.contact_send_btn}</span>
                 </Button>
               </form>
             </Card>

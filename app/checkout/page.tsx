@@ -181,13 +181,10 @@ export default function CheckoutPage() {
                                     <Button
                                         type="submit"
                                         disabled={submitting}
-                                        className="w-full h-14 rounded-full bg-primary hover:bg-primary/90 text-primary-foreground text-lg font-bold shadow-xl shadow-primary/20"
+                                        className="w-full h-14 rounded-full bg-primary hover:bg-primary/90 text-primary-foreground text-lg font-bold shadow-xl shadow-primary/20 flex items-center justify-center gap-2"
                                     >
-                                        {submitting ? (
-                                            <span className="flex items-center gap-2"><Loader2 className="h-5 w-5 animate-spin" /> Traitement en cours...</span>
-                                        ) : (
-                                            <span className="flex items-center gap-2"><CheckCircle2 className="h-6 w-6" /> Confirmer ma commande</span>
-                                        )}
+                                        {submitting ? <Loader2 className="h-5 w-5 animate-spin" /> : <CheckCircle2 className="h-6 w-6" />}
+                                        <span suppressHydrationWarning>{submitting ? "Traitement en cours..." : "Confirmer ma commande"}</span>
                                     </Button>
                                     <p className="text-center text-xs text-foreground/50 mt-4">Paiement en espèces ou mobile money à la livraison.</p>
                                 </div>
@@ -242,13 +239,10 @@ export default function CheckoutPage() {
                                 <Button
                                     onClick={() => form.handleSubmit(onSubmit)()}
                                     disabled={submitting}
-                                    className="w-full h-14 rounded-full bg-primary hover:bg-primary/90 text-primary-foreground text-base font-bold shadow-xl shadow-primary/20"
+                                    className="w-full h-14 rounded-full bg-primary hover:bg-primary/90 text-primary-foreground text-base font-bold shadow-xl shadow-primary/20 flex items-center justify-center gap-2"
                                 >
-                                    {submitting ? (
-                                        <span className="flex items-center gap-2"><Loader2 className="h-5 w-5 animate-spin" /> Traitement...</span>
-                                    ) : (
-                                        <span className="flex items-center gap-2"><CheckCircle2 className="h-5 w-5" /> Confirmer ma commande</span>
-                                    )}
+                                    {submitting ? <Loader2 className="h-5 w-5 animate-spin" /> : <CheckCircle2 className="h-5 w-5" />}
+                                    <span suppressHydrationWarning>{submitting ? "Traitement..." : "Confirmer ma commande"}</span>
                                 </Button>
                                 <p className="text-center text-[10px] text-foreground/50 mt-3">Paiement en espèces ou mobile money à la livraison.</p>
                             </div>
