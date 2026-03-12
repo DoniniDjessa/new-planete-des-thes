@@ -17,6 +17,8 @@ import { useCartStore } from "@/lib/cart-store";
 import { Header } from "@/components/header";
 import { Footer } from "@/components/footer";
 import type { SiteConfig } from "@/lib/site-config";
+import type { ProductsData } from "@/lib/get-products";
+import { imgSrc } from "@/lib/utils";
 
 const formSchema = z.object({
     customer_name: z.string().min(2, "Le nom complet est requis"),
@@ -33,7 +35,7 @@ const SIMILAR_PRODUCTS = [
     { id: 2, name: "Detox Foie", price: 12000, image: "https://placehold.co/300x225?text=ITNA", category: "Détox", rating: 4.7 },
 ];
 
-export default function ColonPropreClient({ config }: { config: SiteConfig }) {
+export default function ColonPropreClient({ config, products }: { config: SiteConfig; products?: ProductsData }) {
     const COLON_PROPRE = {
         id: 999,
         name: config.colon_title || "Colon Propre Intégral",
@@ -52,6 +54,7 @@ export default function ColonPropreClient({ config }: { config: SiteConfig }) {
     const addItem = useCartStore(state => state.addItem);
     const [qty, setQty] = useState(1);
     const [submitting, setSubmitting] = useState(false);
+    const [isOrdered, setIsOrdered] = useState(false);
 
     const form = useForm<FormValues>({
         resolver: zodResolver(formSchema),
@@ -94,7 +97,10 @@ export default function ColonPropreClient({ config }: { config: SiteConfig }) {
                 duration: 6000,
             });
             form.reset();
-            window.scrollTo({ top: 0, behavior: "smooth" });
+            setIsOrdered(true);
+            setTimeout(() => {
+                document.getElementById('similar-products')?.scrollIntoView({ behavior: 'smooth' });
+            }, 300);
         } catch (error) {
             toast.error("Erreur, veuillez réessayer.");
         } finally {
@@ -105,7 +111,7 @@ export default function ColonPropreClient({ config }: { config: SiteConfig }) {
     const discount = Math.round(((COLON_PROPRE.oldPrice - COLON_PROPRE.price) / COLON_PROPRE.oldPrice) * 100);
 
     return (
-        <main className="min-h-screen selection:bg-primary/20 transition-colors" style={{ backgroundColor: config.colon_color_bg || "#f8fafc", color: config.colon_color_text || "#0f172a" }}>
+        <main className="min-h-screen selection:bg-primary/20 transition-colors bg-background text-foreground">
             {/* Minimal Header */}
             <div className="fixed top-0 w-full h-16 bg-background/80 backdrop-blur-xl z-50 border-b border-border/40 flex items-center justify-between px-4 md:px-8 shadow-sm">
                 <button onClick={() => router.back()} className="flex items-center gap-2 text-primary font-bold hover:text-primary/80 transition-colors bg-white/50 px-3 py-1.5 rounded-full">
@@ -335,6 +341,17 @@ export default function ColonPropreClient({ config }: { config: SiteConfig }) {
                             </div>
                         </div>
 
+                        {isOrdered ? (
+                            <div className="text-center py-12">
+                                <div className="w-20 h-20 bg-green-100 text-green-500 rounded-full flex items-center justify-center mx-auto mb-6">
+                                    <CheckCircle2 className="w-10 h-10" />
+                                </div>
+                                <h3 className="text-3xl font-serif font-bold text-primary mb-4">Commande Confirmée !</h3>
+                                <p className="text-lg text-foreground/70 mb-8 max-w-lg mx-auto">
+                                    Merci pour votre commande. Découvrez nos autres produits recommandés ci-dessous pour compléter votre cure.
+                                </p>
+                            </div>
+                        ) : (
                         <Form {...form}>
                             <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -388,32 +405,44 @@ export default function ColonPropreClient({ config }: { config: SiteConfig }) {
                                 </div>
                             </form>
                         </Form>
+                        )}
                     </div>
                 </div>
             </section>
 
-            {/* Similar Products */}
-            {/* <section className="py-20 px-4 bg-secondary/20">
-                <div className="max-w-6xl mx-auto">
-                    <h2 className="text-3xl font-serif font-bold text-center mb-12">Associez avec nos autres soins</h2>
-                    <div className="grid grid-cols-1 md:grid-cols-2 lg:flex lg:justify-center gap-8">
-                        {SIMILAR_PRODUCTS.map(p => (
-                            <Link href={`/boutique/${p.id}`} key={p.id} className="block group w-full lg:w-[320px]">
-                                <div className="bg-card rounded-2xl overflow-hidden shadow-sm border border-border/40 hover:shadow-xl hover:-translate-y-1 transition-all duration-300">
-                                    <div className="aspect-[4/3] relative bg-muted overflow-hidden">
-                                        <img src={p.image} alt={p.name} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" onError={e => { (e.target as HTMLImageElement).src = `https://placehold.co/400x300?text=${p.name.replace(/\s+/g, '+')}`; }} />
+            {products && products.best && products.best.length > 0 && (
+                <section id="similar-products" className="py-20 px-4 bg-secondary/20 border-t border-border/30">
+                    <div className="max-w-6xl mx-auto">
+                        <h2 className="text-3xl font-serif font-bold text-center mb-12">
+                            {isOrdered ? "Associez avec nos autres soins" : "Découvrez nos autres soins"}
+                        </h2>
+                        <div className="grid grid-cols-1 md:grid-cols-2 lg:flex lg:justify-center gap-8 mb-12">
+                            {products.best.slice(0, 3).map(p => (
+                                <Link href={`/boutique/${p.id}`} key={p.id} className="block group w-full lg:w-[320px]">
+                                    <div className="bg-card rounded-2xl overflow-hidden shadow-sm border border-border/40 hover:shadow-xl hover:-translate-y-1 transition-all duration-300">
+                                        <div className="aspect-[4/3] relative bg-muted overflow-hidden">
+                                            <img src={imgSrc(p.image, `/produits/${p.name.toLowerCase().replace(/\s+/g, '-')}.webp`)} alt={p.name} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" onError={e => { (e.target as HTMLImageElement).src = `https://placehold.co/400x300?text=${p.name.replace(/\s+/g, '+')}`; }} />
+                                        </div>
+                                        <div className="p-5 text-center">
+                                            <p className="text-xs font-bold text-primary uppercase tracking-wider mb-2">{p.category}</p>
+                                            <h3 className="text-lg font-serif font-bold mb-1">{p.name}</h3>
+                                            <p className="text-lg font-extrabold text-foreground">{p.price.toLocaleString("fr-FR")} Fcfa</p>
+                                        </div>
                                     </div>
-                                    <div className="p-5 text-center">
-                                        <p className="text-xs font-bold text-primary uppercase tracking-wider mb-2">{p.category}</p>
-                                        <h3 className="text-lg font-serif font-bold mb-1">{p.name}</h3>
-                                        <p className="text-lg font-extrabold text-foreground">{p.price.toLocaleString("fr-FR")} Fcfa</p>
-                                    </div>
-                                </div>
+                                </Link>
+                            ))}
+                        </div>
+                        <div className="text-center">
+                            <Link href="/boutique">
+                                <Button size="lg" className="rounded-full font-bold px-8 shadow-md hover:-translate-y-1 transition-transform group gap-2">
+                                    Voir plus de produits
+                                    <ArrowLeft className="w-5 h-5 rotate-180 transition-transform group-hover:translate-x-1" />
+                                </Button>
                             </Link>
-                        ))}
+                        </div>
                     </div>
-                </div>
-            </section> */}
+                </section>
+            )}
         </main>
     );
 }

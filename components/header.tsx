@@ -57,7 +57,7 @@ export function Header({ config }: HeaderProps) {
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         {/* Top contacts bar */}
-        <div className="hidden md:flex items-center justify-end gap-8 px-6 py-2 rounded-b-2xl bg-linear-to-r from-[#FFEDD5] via-[#D8F3DC] to-[#FFF5E6] shadow-md text-sm text-primary font-poppins">
+        <div className="hidden md:flex items-center justify-end gap-8 px-6 py-2 rounded-b-2xl bg-linear-to-r from-[#FFEDD5] via-[#D8F3DC] to-[#FFF5E6] shadow-md text-sm text-primary dark:text-[#1B4332] font-poppins">
           <span className="flex items-center gap-2">
             <svg width="18" height="18" fill="currentColor" viewBox="0 0 24 24">
               <path d="M6.62 10.79a15.053 15.053 0 0 0 6.59 6.59l2.2-2.2a1 1 0 0 1 1.11-.21c1.21.49 2.53.76 3.88.76a1 1 0 0 1 1 1v3.5a1 1 0 0 1-1 1C7.61 22 2 16.39 2 9.5a1 1 0 0 1 1-1H6.5a1 1 0 0 1 1 1c0 1.35.27 2.67.76 3.88a1 1 0 0 1-.21 1.11l-2.2 2.2z" />

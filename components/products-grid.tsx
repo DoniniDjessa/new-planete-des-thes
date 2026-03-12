@@ -103,8 +103,8 @@ function KitCard({ product }: { product: Product }) {
 
   return (
     <Link href={`/boutique/${product.id}`} className="group block h-full">
-      <div className="overflow-hidden rounded-2xl bg-[#FFF8F0] border border-[#FF8C00]/15 shadow-[0_4px_20px_rgba(255,140,0,0.08)] transition-all duration-300 hover:shadow-[0_12px_40px_rgba(255,140,0,0.15)] hover:-translate-y-1 h-full flex flex-col">
-        <div className="relative aspect-square overflow-hidden bg-[#FFF0E0]/60 flex-shrink-0">
+      <div className="overflow-hidden rounded-2xl bg-[#FFF8F0] dark:bg-card border border-[#FF8C00]/15 shadow-[0_4px_20px_rgba(255,140,0,0.08)] transition-all duration-300 hover:shadow-[0_12px_40px_rgba(255,140,0,0.15)] hover:-translate-y-1 h-full flex flex-col">
+        <div className="relative aspect-square overflow-hidden bg-[#FFF0E0]/60 dark:bg-[#FF8C00]/10 flex-shrink-0">
           <img
             src={resolvedImage}
             alt={product.name}
@@ -303,7 +303,7 @@ export function ProductsGrid({ config, products }: ProductsGridProps) {
             <SectionHeader
               title={config.products_title_kits}
               subtitle={config.products_subtitle_kits}
-              accent="bg-[#FFF5EA]"
+              accent="bg-[#FFF5EA] dark:bg-[#FF8C00]/10"
               labelColor="bg-[#FF8C00] text-white"
               href="/boutique"
               icon={<Package className="h-4 w-4" />}
