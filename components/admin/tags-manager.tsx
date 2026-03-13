@@ -80,7 +80,7 @@ export function TagsManager() {
                 {([["ingredient", "🌿 Ingrédients"], ["symptom", "💊 Symptômes"], ["maladie", "🦠 Maladies"]] as const).map(([t, label]) => (
                     <button key={t} onClick={() => setSubtab(t)}
                         className={`px-4 py-1.5 rounded-md text-xs font-semibold transition-all
-              ${subtab === t ? "bg-white shadow text-foreground" : "text-muted-foreground hover:text-foreground"}`}>
+              ${subtab === t ? "bg-card shadow text-foreground" : "text-muted-foreground hover:text-foreground"}`}>
                         {label} ({tags.filter(x => x.type === t).length})
                     </button>
                 ))}

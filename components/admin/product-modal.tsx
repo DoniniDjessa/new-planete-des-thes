@@ -229,7 +229,7 @@ export function ProductModal({ open, onClose, onSaved, initialData, mode }: Prod
                             <div key={s.id} className="flex items-center gap-1 flex-1">
                                 <button onClick={() => step > s.id - 1 && setStep(s.id)}
                                     className={`flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-semibold whitespace-nowrap transition-all
-                    ${step === s.id ? "bg-primary text-white shadow" :
+                    ${step === s.id ? "bg-primary text-primary-foreground shadow" :
                                             step > s.id ? "bg-primary/10 text-primary" : "text-muted-foreground"}`}>
                                     <span>{s.icon}</span>
                                     <span className="hidden sm:inline">{s.label}</span>
@@ -256,7 +256,7 @@ export function ProductModal({ open, onClose, onSaved, initialData, mode }: Prod
                                         {(["product", "kit"] as const).map(t => (
                                             <button key={t} type="button" onClick={() => set("type", t)}
                                                 className={`flex-1 py-2 rounded-lg border text-xs font-semibold transition-all
-                          ${form.type === t ? "bg-primary text-white border-primary" : "border-border text-muted-foreground hover:border-primary/40"}`}>
+                          ${form.type === t ? "bg-primary text-primary-foreground border-primary" : "border-border text-muted-foreground hover:border-primary/40"}`}>
                                                 {t === "product" ? "🌿 Produit" : "📦 Kit"}
                                             </button>
                                         ))}

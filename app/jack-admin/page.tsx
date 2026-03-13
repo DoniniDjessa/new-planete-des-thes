@@ -6,7 +6,7 @@ import {
     Globe, ShoppingBag, Package, LogOut, ChevronDown, Save, Tag,
     Loader2, ExternalLink, Clock, CheckCircle2, Truck,
     XCircle, Phone, Mail, MapPin, RefreshCw, X, ChevronRight, Plus,
-    PanelLeftOpen, PanelLeftClose, Pencil, Star, MessageSquare
+    PanelLeftOpen, PanelLeftClose, Pencil, Star, MessageSquare, Trash2
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -64,7 +64,7 @@ const SECTION_ORDER = ["header", "hero", "banner", "produits", "colon", "protoco
 // ─── Memoized iframe — never re-renders unless key changes ───────────
 const StableIframe = memo(function StableIframe({ previewKey }: { previewKey: number }) {
     return (
-        <div className="flex-1 rounded-xl border-2 border-border overflow-hidden shadow-inner bg-white">
+        <div className="flex-1 rounded-xl border-2 border-border overflow-hidden shadow-inner bg-background">
             <iframe key={previewKey} src="/" className="w-full h-full" title="Aperçu du site" />
         </div>
     );
@@ -218,6 +218,36 @@ export default function AdminDashboard() {
             setMessages(prev => prev.map(m => m.id === id ? { ...m, status } : m));
             setSelectedMessage(prev => prev ? { ...prev, status } : null);
         } catch { toast.error("Erreur"); }
+    }
+    
+    async function deleteOrder(id: string) {
+        if (!confirm("Supprimer cette commande définitivement ?")) return;
+        try {
+            const res = await fetch("/api/admin/orders", {
+                method: "DELETE",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ id }),
+            });
+            if (!res.ok) throw new Error();
+            setOrders(prev => prev.filter(o => o.id !== id));
+            setSelectedOrder(null);
+            toast.success("Commande supprimée");
+        } catch { toast.error("Erreur de suppression"); }
+    }
+
+    async function deleteMessage(id: string) {
+        if (!confirm("Supprimer ce message définitivement ?")) return;
+        try {
+            const res = await fetch("/api/admin/messages", {
+                method: "DELETE",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ id }),
+            });
+            if (!res.ok) throw new Error();
+            setMessages(prev => prev.filter(m => m.id !== id));
+            setSelectedMessage(null);
+            toast.success("Message supprimé");
+        } catch { toast.error("Erreur de suppression"); }
     }
 
     const pendingCount = orders.filter(o => o.status === "pending").length;
@@ -399,7 +429,7 @@ export default function AdminDashboard() {
                     {(["produits", "kits"] as const).map(t => (
                         <button key={t} onClick={() => setProductSubTab(t)}
                             className={`px-4 py-1.5 rounded-md text-xs font-semibold transition-all capitalize
-                ${productSubTab === t ? "bg-white shadow text-foreground" : "text-muted-foreground hover:text-foreground"}`}>
+                ${productSubTab === t ? "bg-card shadow text-foreground" : "text-muted-foreground hover:text-foreground"}`}>
                             {t === "produits" ? `🌿 Produits (${products.filter(p => p.type !== "kit").length})` : `📦 Kits (${products.filter(p => p.type === "kit").length})`}
                         </button>
                     ))}
@@ -434,7 +464,7 @@ export default function AdminDashboard() {
                                     className="w-full h-full object-cover transition-transform group-hover:scale-105"
                                     onError={e => { (e.target as HTMLImageElement).src = "https://placehold.co/200x200?text=ITNA"; }} />
                                 <div className="absolute inset-0 bg-black/0 group-hover:bg-black/20 transition-colors flex items-center justify-center">
-                                    <span className="opacity-0 group-hover:opacity-100 bg-white text-xs font-bold px-3 py-1 rounded-full shadow transition-opacity flex items-center gap-1">
+                                    <span className="opacity-0 group-hover:opacity-100 bg-card text-xs font-bold px-3 py-1 rounded-full shadow transition-opacity flex items-center gap-1">
                                         <Pencil className="w-3 h-3" />Modifier
                                     </span>
                                 </div>
@@ -583,6 +613,14 @@ export default function AdminDashboard() {
                             ))}
                         </div>
                     </div>
+
+                    <div className="pt-4 border-t">
+                        <Button variant="ghost" size="sm" className="w-full text-xs text-red-500 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-950/20" 
+                            onClick={() => deleteOrder(selectedOrder.id)}>
+                            <Trash2 className="w-3.5 h-3.5 mr-2" />
+                            Supprimer la commande
+                        </Button>
+                    </div>
                 </div>
             )}
         </div>
@@ -661,6 +699,13 @@ export default function AdminDashboard() {
                             </Button>
                         </div>
                     )}
+                    <div className="pt-2">
+                        <Button variant="ghost" size="sm" className="w-full text-xs text-red-500 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-950/20" 
+                            onClick={() => deleteMessage(selectedMessage.id)}>
+                            <Trash2 className="w-3.5 h-3.5 mr-2" />
+                            Supprimer le message
+                        </Button>
+                    </div>
                 </div>
             )}
         </div>
