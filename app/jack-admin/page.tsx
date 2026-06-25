@@ -81,6 +81,7 @@ export default function AdminDashboard() {
     const [configLoading, setConfigLoading] = useState(true);
     const [openSection, setOpenSection] = useState<string | null>("header");
     const [saving, setSaving] = useState<Record<string, boolean>>({});
+    const [drafts, setDrafts] = useState<Record<string, string>>({});
     const [previewKey, setPreviewKey] = useState(0); // only changes on manual refresh
 
     // products
@@ -148,20 +149,23 @@ export default function AdminDashboard() {
     }
 
     function onChange(key: string, val: string) {
-        setConfigs(prev => prev.map(c => c.key === key ? { ...c, value: val } : c));
+        setDrafts(prev => ({ ...prev, [key]: val }));
     }
 
     async function saveConfig(key: string) {
         const cfg = configs.find(c => c.key === key);
         if (!cfg) return;
+        const value = drafts[key] !== undefined ? drafts[key] : cfg.value;
         setSaving(p => ({ ...p, [key]: true }));
         try {
             const res = await fetch("/api/admin/site-config", {
                 method: "PUT",
                 headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ key, value: cfg.value }),
+                body: JSON.stringify({ key, value }),
             });
             if (!res.ok) throw new Error();
+            setConfigs(prev => prev.map(c => c.key === key ? { ...c, value } : c));
+            setDrafts(prev => { const next = { ...prev }; delete next[key]; return next; });
             toast.success("✅ Enregistré !");
         } catch { toast.error("Erreur de sauvegarde"); }
         finally { setSaving(p => ({ ...p, [key]: false })); }
@@ -265,22 +269,24 @@ export default function AdminDashboard() {
     function renderField(item: ConfigItem) {
         const isColor = item.section === "colors";
         const isImage = (item.key.includes("image") && !item.key.includes("instagram") && !item.key.includes("url") && item.section !== "footer") || item.key === "hero_image";
-        const isUrl = item.key.includes("url");
-        const isLong = item.value?.length > 80;
+        const draftVal = drafts[item.key];
+        const displayValue = draftVal !== undefined ? draftVal : (item.value || "");
+        const isLong = displayValue.length > 80;
 
         if (isColor) return (
             <div className="flex items-center gap-2">
+                {/* swatch shows the SAVED value — only updates after clicking Enregistrer */}
                 <div className="w-7 h-7 rounded border flex-shrink-0" style={{ backgroundColor: item.value }} />
-                <Input value={item.value || ""} onChange={e => onChange(item.key, e.target.value)} className="flex-1 font-mono text-xs h-7 px-2" />
+                <Input value={displayValue} onChange={e => onChange(item.key, e.target.value)} className="flex-1 font-mono text-xs h-7 px-2" />
             </div>
         );
         if (isImage) return (
             <ImageUploader defaultImage={item.value} onUploadSuccess={url => onChange(item.key, url)} />
         );
         if (isLong) return (
-            <Textarea value={item.value || ""} rows={2} onChange={e => onChange(item.key, e.target.value)} className="text-xs" />
+            <Textarea value={displayValue} rows={2} onChange={e => onChange(item.key, e.target.value)} className="text-xs" />
         );
-        return <Input value={item.value || ""} onChange={e => onChange(item.key, e.target.value)} className="text-xs h-7 px-2" />;
+        return <Input value={displayValue} onChange={e => onChange(item.key, e.target.value)} className="text-xs h-7 px-2" />;
     }
 
     // sidebar nav items
@@ -299,8 +305,8 @@ export default function AdminDashboard() {
       ${sidebarExpanded ? "w-52" : "w-14"}
     `}>
             <div className={`flex items-center border-b border-white/10 h-14 ${sidebarExpanded ? "px-4 gap-3" : "justify-center"}`}>
-                <img src="/itna.svg" alt="ITNA" className="w-7 h-7 flex-shrink-0" />
-                {sidebarExpanded && <span className="font-bold text-sm truncate">ITNA Admin</span>}
+                <img src="/itna.svg" alt="Planète des Thés" className="w-7 h-7 flex-shrink-0" />
+                {sidebarExpanded && <span className="font-bold text-sm truncate">Planète des Thés</span>}
             </div>
 
             <nav className="flex-1 p-2 space-y-1">
@@ -330,7 +336,7 @@ export default function AdminDashboard() {
                     {sidebarExpanded ? <PanelLeftClose className="w-4 h-4" /> : <PanelLeftOpen className="w-4 h-4" />}
                 </button>
                 {sidebarExpanded && (
-                    <button onClick={() => { sessionStorage.removeItem("itna_admin_auth"); router.push("/jack-admin/login"); }}
+                    <button onClick={() => { sessionStorage.removeItem("pdt_admin_auth"); router.push("/jack-admin/login"); }}
                         className="p-2 rounded-lg text-white/40 hover:text-red-400 hover:bg-red-500/10 transition-all" title="Déconnexion">
                         <LogOut className="w-4 h-4" />
                     </button>
@@ -365,18 +371,24 @@ export default function AdminDashboard() {
                                     <p className="text-[10px] text-muted-foreground bg-muted/50 rounded px-2 py-1.5">
                                         💡 {meta.help}
                                     </p>
-                                    {items.map(item => (
+                                    {items.map(item => {
+                                        const hasChange = drafts[item.key] !== undefined;
+                                        return (
                                         <div key={item.key}>
-                                            <p className="text-[11px] font-semibold mb-1 text-foreground/80">{item.label}</p>
+                                            <p className="text-[11px] font-semibold mb-1 text-foreground/80 flex items-center gap-1">
+                                                {item.label}
+                                                {hasChange && <span className="w-1.5 h-1.5 rounded-full bg-amber-400 inline-block" title="Modification non sauvegardée" />}
+                                            </p>
                                             {renderField(item)}
                                             <Button size="sm" onClick={() => saveConfig(item.key)} disabled={saving[item.key]}
-                                                className="mt-1.5 h-6 text-[10px] px-2 w-full">
+                                                className={`mt-1.5 h-6 text-[10px] px-2 w-full ${hasChange ? "ring-1 ring-amber-400" : ""}`}>
                                                 {saving[item.key]
                                                     ? <><Loader2 className="w-2.5 h-2.5 mr-1 animate-spin" />Sauvegarde…</>
                                                     : <><Save className="w-2.5 h-2.5 mr-1" />Enregistrer</>}
                                             </Button>
                                         </div>
-                                    ))}
+                                        );
+                                    })}
                                 </div>
                             )}
                         </div>
@@ -462,7 +474,7 @@ export default function AdminDashboard() {
                             <div className="relative aspect-square bg-muted overflow-hidden">
                                 <img src={imgSrc(product.image, "")} alt={product.name}
                                     className="w-full h-full object-cover transition-transform group-hover:scale-105"
-                                    onError={e => { (e.target as HTMLImageElement).src = "https://placehold.co/200x200?text=ITNA"; }} />
+                                    onError={e => { (e.target as HTMLImageElement).src = "https://placehold.co/200x200?text=PDT"; }} />
                                 <div className="absolute inset-0 bg-black/0 group-hover:bg-black/20 transition-colors flex items-center justify-center">
                                     <span className="opacity-0 group-hover:opacity-100 bg-card text-xs font-bold px-3 py-1 rounded-full shadow transition-opacity flex items-center gap-1">
                                         <Pencil className="w-3 h-3" />Modifier
@@ -714,7 +726,7 @@ export default function AdminDashboard() {
     // ─── Render ───────────────────────────────────────────────────────
     return (
         <div className="flex h-screen bg-background overflow-hidden">
-            <Sidebar />
+            {Sidebar()}
             <div className="flex-1 flex flex-col min-w-0 overflow-hidden">
                 <header className="flex-shrink-0 h-14 flex items-center justify-between px-4 bg-card border-b">
                     <div>
@@ -740,11 +752,11 @@ export default function AdminDashboard() {
                     </a>
                 </header>
                 <main className="flex-1 p-4 overflow-hidden">
-                    {tab === "site" && <SiteEditor />}
-                    {tab === "produits" && <ProductsPanel />}
+                    {tab === "site" && SiteEditor()}
+                    {tab === "produits" && ProductsPanel()}
                     {tab === "tags" && <TagsManager />}
-                    {tab === "commandes" && <OrdersPanel />}
-                    {tab === "messages" && <MessagesPanel />}
+                    {tab === "commandes" && OrdersPanel()}
+                    {tab === "messages" && MessagesPanel()}
                 </main>
             </div>
         </div>

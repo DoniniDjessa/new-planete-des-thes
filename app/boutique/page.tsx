@@ -6,7 +6,7 @@ import { getSiteConfig } from "@/lib/site-config";
 export const dynamic = "force-dynamic";
 
 export const metadata = {
-  title: "Boutique | ITNA – Soins Naturels Africains",
+  title: "Boutique | Planète des Thés",
   description: "Explorez notre gamme complète de produits et kits naturels africains.",
 };
 

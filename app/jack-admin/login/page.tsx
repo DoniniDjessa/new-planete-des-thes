@@ -16,7 +16,7 @@ export default function AdminLogin() {
         // Simulate a simple admin authentication for now
         // Replace with real auth if needed
         if (password === "0004") {
-            sessionStorage.setItem("itna_admin_auth", "true");
+            sessionStorage.setItem("pdt_admin_auth", "true");
             toast.success("Connexion réussie");
             router.push("/jack-admin");
         } else {
@@ -32,7 +32,7 @@ export default function AdminLogin() {
                         <Lock className="text-primary w-6 h-6" />
                     </div>
                 </div>
-                <h1 className="text-2xl font-bold text-center text-white mb-2">Backoffice ITNA</h1>
+                <h1 className="text-2xl font-bold text-center text-white mb-2">Planète des Thés — Admin</h1>
                 <p className="text-slate-400 text-center text-sm mb-6">Connectez-vous pour continuer</p>
 
                 <form onSubmit={handleLogin} className="space-y-4">

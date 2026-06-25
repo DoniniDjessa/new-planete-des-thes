@@ -27,6 +27,7 @@ export default function SiteConfigPage() {
     const [configs, setConfigs] = useState<ConfigItem[]>([]);
     const [isLoading, setIsLoading] = useState(true);
     const [savingKeys, setSavingKeys] = useState<Record<string, boolean>>({});
+    const [drafts, setDrafts] = useState<Record<string, string>>({});
 
     useEffect(() => {
         fetch("/api/admin/site-config")
@@ -42,7 +43,8 @@ export default function SiteConfigPage() {
             });
     }, []);
 
-    const handleUpdate = async (key: string, value: string) => {
+    const handleUpdate = async (key: string) => {
+        const value = drafts[key] !== undefined ? drafts[key] : (configs.find(c => c.key === key)?.value ?? "");
         setSavingKeys((prev) => ({ ...prev, [key]: true }));
         try {
             const res = await fetch("/api/admin/site-config", {
@@ -53,6 +55,8 @@ export default function SiteConfigPage() {
 
             if (!res.ok) throw new Error("Erreur de sauvegarde");
 
+            setConfigs((prev) => prev.map(c => c.key === key ? { ...c, value } : c));
+            setDrafts((prev) => { const next = { ...prev }; delete next[key]; return next; });
             toast.success("Mise à jour réussie");
         } catch (error: any) {
             toast.error(error.message || "Une erreur est survenue");
@@ -62,7 +66,7 @@ export default function SiteConfigPage() {
     };
 
     const handleChange = (key: string, newValue: string) => {
-        setConfigs((prev) => prev.map(c => c.key === key ? { ...c, value: newValue } : c));
+        setDrafts((prev) => ({ ...prev, [key]: newValue }));
     };
 
     if (isLoading) {
@@ -114,18 +118,23 @@ export default function SiteConfigPage() {
                             <div className="grid gap-6">
                                 {items.map((item) => (
                                     <div key={item.key} className="flex flex-col gap-2">
-                                        <Label htmlFor={item.key} className="font-semibold text-base">{item.label}</Label>
+                                        <Label htmlFor={item.key} className="font-semibold text-base flex items-center gap-2">
+                                            {item.label}
+                                            {drafts[item.key] !== undefined && (
+                                                <span className="w-2 h-2 rounded-full bg-amber-400 inline-block" title="Modification non sauvegardée" />
+                                            )}
+                                        </Label>
                                         <div className="flex gap-2 relative">
                                             <Input
                                                 id={item.key}
-                                                value={item.value || ""}
+                                                value={drafts[item.key] !== undefined ? drafts[item.key] : (item.value || "")}
                                                 onChange={(e) => handleChange(item.key, e.target.value)}
                                                 className="flex-1 bg-background"
                                             />
                                             <Button
-                                                onClick={() => handleUpdate(item.key, item.value)}
+                                                onClick={() => handleUpdate(item.key)}
                                                 disabled={savingKeys[item.key]}
-                                                className="min-w-[120px]"
+                                                className={`min-w-[120px] ${drafts[item.key] !== undefined ? "ring-1 ring-amber-400" : ""}`}
                                             >
                                                 {savingKeys[item.key] ? (
                                                     <><Loader2 className="w-4 h-4 mr-2 animate-spin" /> Sauvegarde</>

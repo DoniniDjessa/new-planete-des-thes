@@ -36,9 +36,9 @@ export function Footer({ config }: FooterProps) {
             {/* Brand */}
             <div className="lg:col-span-1">
               <Link href="/" className="flex items-center gap-2">
-                <img src="/itna.svg" alt="ITNA Logo" className="h-8 w-8" />
+                <img src="/itna.svg" alt="Planète des Thés" className="h-8 w-8" />
                 <span className="font-serif text-xl font-semibold text-primary">
-                  ITNA - Médecine Naturelle Africaine
+                  Planète des Thés
                 </span>
               </Link>
               <p className="mt-4 text-sm leading-relaxed text-foreground/60">

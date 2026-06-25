@@ -47,9 +47,9 @@ export function ShopHeader() {
           <div className="flex h-20 items-center justify-between">
             {/* Logo */}
             <Link href="/" className="flex items-center gap-3">
-              <img src="/itna.svg" alt="ITNA Logo" className="h-10 w-10" />
+              <img src="/itna.svg" alt="Planète des Thés" className="h-10 w-10" />
               <span className="font-serif text-xl font-semibold text-primary">
-                ITNA - Médecine Naturelle Africaine
+                Planète des Thés
               </span>
             </Link>
 
@@ -140,9 +140,9 @@ export function ShopHeader() {
           </Button>
 
           <Link href="/" className="flex items-center gap-2">
-            <img src="/itna.svg" alt="ITNA Logo" className="h-8 w-8" />
+            <img src="/itna.svg" alt="Planète des Thés" className="h-8 w-8" />
             <span className="font-serif text-lg font-semibold text-primary">
-              ITNA - Médecine Naturelle Africaine
+              Planète des Thés
             </span>
           </Link>
 

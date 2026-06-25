@@ -75,9 +75,9 @@ export function Header({ config }: HeaderProps) {
         <div className="flex h-20 items-center justify-between">
           {/* Logo */}
           <Link href="/" className="flex items-center gap-2">
-            <img src="/itna.svg" alt="ITNA Logo" className="h-8 w-8" />
+            <img src="/itna.svg" alt="Planète des Thés" className="h-8 w-8" />
             <span className="font-serif text-xl font-semibold text-primary hidden md:inline">
-              ITNA - Médecine Naturelle Africaine.
+              Planète des Thés
             </span>
             {/* Mobile: show phone number */}
             <span className="font-poppins text-base font-extrabold text-primary md:hidden flex items-center gap-2">

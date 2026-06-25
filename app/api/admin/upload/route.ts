@@ -29,7 +29,7 @@ export async function POST(req: NextRequest) {
 
         // Upload to Supabase Storage using Admin Client (bypasses RLS)
         const { data, error } = await supabaseAdmin.storage
-            .from("itna-bucket")
+            .from("the-bucket")
             .upload(filePath, buffer, {
                 contentType: type || 'image/webp',
                 cacheControl: '3600',
@@ -43,7 +43,7 @@ export async function POST(req: NextRequest) {
 
         // Get the public URL
         const { data: publicUrlData } = supabaseAdmin.storage
-            .from("itna-bucket")
+            .from("the-bucket")
             .getPublicUrl(filePath);
 
         return NextResponse.json({

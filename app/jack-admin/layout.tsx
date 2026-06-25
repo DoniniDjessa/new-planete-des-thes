@@ -7,7 +7,7 @@ const LOGIN_PATH = "/jack-admin/login";
 
 function getAuth(): boolean {
     try {
-        return sessionStorage.getItem("itna_admin_auth") === "true";
+        return sessionStorage.getItem("pdt_admin_auth") === "true";
     } catch {
         // sessionStorage not available (SSR context guard, though this is a client component)
         return false;

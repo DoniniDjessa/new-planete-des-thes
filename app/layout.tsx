@@ -26,9 +26,9 @@ const poppins = Poppins({
 });
 
 export const metadata: Metadata = {
-  title: "ITNA | Médecine Naturelle Africaine Personnalisée",
+  title: "Planète des Thés | Boutique de Thés et Infusions Naturelles",
   description:
-    "Découvrez la sagesse africaine des plantes médicinales et des remèdes naturels. Formulations inspirées des traditions africaines, validées par des experts locaux. Santé, bien-être et vitalité pour tous.",
+    "Découvrez notre sélection de thés et infusions naturelles. Qualité premium, saveurs authentiques, livraison rapide.",
   generator: "v0.app",
   icons: {
     icon: [

@@ -118,7 +118,7 @@ export default function ColonPropreClient({ config, products }: { config: SiteCo
                     <ArrowLeft className="w-5 h-5" /> Retour
                 </button>
                 <div className="font-serif font-black text-2xl tracking-tight !text-primary bg-white/50 px-4 py-1 rounded-full">
-                    ITNA <span className="text-[#FF8C00] text-3xl">.</span>
+                    Planète des Thés <span className="text-[#FF8C00] text-3xl">.</span>
                 </div>
             </div>
 
