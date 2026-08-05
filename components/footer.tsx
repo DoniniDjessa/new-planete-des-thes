@@ -36,7 +36,7 @@ export function Footer({ config }: FooterProps) {
             {/* Brand */}
             <div className="lg:col-span-1">
               <Link href="/" className="flex items-center gap-2">
-                <img src="/itna.svg" alt="Planète des Thés" className="h-8 w-8" />
+                <img src="/the.png" alt="Planète des Thés" className="h-8 w-8 object-contain" />
                 <span className="font-serif text-xl font-semibold text-primary">
                   Planète des Thés
                 </span>

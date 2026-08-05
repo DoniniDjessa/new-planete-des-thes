@@ -75,7 +75,7 @@ export function Header({ config }: HeaderProps) {
         <div className="flex h-20 items-center justify-between">
           {/* Logo */}
           <Link href="/" className="flex items-center gap-2">
-            <img src="/itna.svg" alt="Planète des Thés" className="h-8 w-8" />
+            <img src="/the.png" alt="Planète des Thés" className="h-10 w-10 object-contain" />
             <span className="font-serif text-xl font-semibold text-primary hidden md:inline">
               Planète des Thés
             </span>

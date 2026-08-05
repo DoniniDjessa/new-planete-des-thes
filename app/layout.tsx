@@ -33,15 +33,13 @@ export const metadata: Metadata = {
   icons: {
     icon: [
       {
-        url: "/itna.webp",
-        type: "image/webp",
-      },
-      {
-        url: "/itna.svg",
-        type: "image/svg+xml",
+        url: "/the.png",
+        type: "image/png",
+        sizes: "any",
       },
     ],
-    apple: "/itna.webp",
+    apple: "/the.png",
+    shortcut: "/the.png",
   },
 };
 

@@ -430,7 +430,7 @@ export default function ProductDetailPage() {
                             <ArrowLeft className="h-4 w-4" />
                         </button>
                         <Link href="/" className="flex flex-1 items-center justify-center gap-1.5 min-w-0">
-                            <img src="/itna.svg" alt="Planète des Thés" className="h-6 w-6 flex-shrink-0" />
+                            <img src="/the.png" alt="Planète des Thés" className="h-6 w-6 flex-shrink-0 object-contain" />
                             <span className="font-serif text-sm font-semibold text-primary truncate">Planète des Thés</span>
                         </Link>
                         <Link href="/cart" className="flex-shrink-0">

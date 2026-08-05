@@ -305,7 +305,7 @@ export default function AdminDashboard() {
       ${sidebarExpanded ? "w-52" : "w-14"}
     `}>
             <div className={`flex items-center border-b border-white/10 h-14 ${sidebarExpanded ? "px-4 gap-3" : "justify-center"}`}>
-                <img src="/itna.svg" alt="Planète des Thés" className="w-7 h-7 flex-shrink-0" />
+                <img src="/the.png" alt="Planète des Thés" className="w-7 h-7 flex-shrink-0 object-contain" />
                 {sidebarExpanded && <span className="font-bold text-sm truncate">Planète des Thés</span>}
             </div>
 
